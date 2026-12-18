@@ -58,6 +58,10 @@
       </div>
 
       <div class="actions">
+        <select id="voiceEngine" class="lang-select" aria-label="ভয়েস ইঞ্জিন">
+          <option value="webspeech" selected>Web Speech (দ্রুত)</option>
+          <option value="whisper">Whisper Bangla (অফলাইন)</option>
+        </select>
         <select id="voiceLang" class="lang-select" aria-label="ভয়েস ভাষা">
           <option value="bn-IN" selected>বাংলা (ভারত - bn-IN)</option>
           <option value="bn-BD">বাংলা (বাংলাদেশ - bn-BD)</option>
@@ -68,6 +72,15 @@
         </button>
         <button id="calcBtn" class="btn primary" type="button">হিসাব করুন</button>
         <button id="clearBtn" class="btn ghost" type="button">মুছুন</button>
+      </div>
+      <div id="whisperProgressWrap" class="progress-wrap hidden" aria-live="polite">
+        <div class="progress-meta">
+          <span id="whisperProgressLabel">মডেল ডাউনলোড হচ্ছে...</span>
+          <span id="whisperProgressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="whisperProgressBar" class="progress-bar"></div>
+        </div>
       </div>
       <div id="interimPreview" class="interim hidden" aria-live="polite"></div>
       <div id="status" class="status" role="status" aria-live="polite"></div>

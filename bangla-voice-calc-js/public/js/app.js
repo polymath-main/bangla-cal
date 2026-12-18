@@ -2,6 +2,7 @@ import { DEFAULT_PROFILES } from './data.js';
 import { parseVoiceInput } from './parser.js';
 import { calculateWithProfile } from './engine.js';
 import { formatMoney, formatMemoText } from './formatter.js';
+import { WhisperOfflineEngine } from './whisper-engine.js';
 
 const STORAGE_KEY = 'bangla_voice_calc_profiles_v1';
 
@@ -25,10 +26,15 @@ let lastResult = null;
 const profileSelect = document.getElementById('profileSelect');
 const activeRulePreview = document.getElementById('activeRulePreview');
 const voiceInput = document.getElementById('voiceInput');
+const voiceEngine = document.getElementById('voiceEngine');
 const voiceLang = document.getElementById('voiceLang');
 const micBtn = document.getElementById('micBtn');
 const micLabel = document.getElementById('micLabel');
 const interimPreview = document.getElementById('interimPreview');
+const whisperProgressWrap = document.getElementById('whisperProgressWrap');
+const whisperProgressLabel = document.getElementById('whisperProgressLabel');
+const whisperProgressPct = document.getElementById('whisperProgressPct');
+const whisperProgressBar = document.getElementById('whisperProgressBar');
 const calcBtn = document.getElementById('calcBtn');
 const clearBtn = document.getElementById('clearBtn');
 const statusEl = document.getElementById('status');
@@ -109,11 +115,131 @@ document.querySelectorAll('.chip[data-sample]').forEach(chip => {
   });
 });
 
-// Voice Recognition (Web Speech API) — continuous mode for long inputs
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+// Voice Recognition Engines: Web Speech API + Whisper Offline (Transformers.js)
+const ENGINE_KEY = 'bangla_voice_calc_engine_v1';
+const SAVED_ENGINE = localStorage.getItem(ENGINE_KEY);
+if (voiceEngine && SAVED_ENGINE) voiceEngine.value = SAVED_ENGINE;
+
 const LANG_KEY = 'bangla_voice_calc_lang_v1';
 const SAVED_LANG = localStorage.getItem(LANG_KEY);
 if (voiceLang && SAVED_LANG) voiceLang.value = SAVED_LANG;
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+const whisperEngine = new WhisperOfflineEngine({
+  onStatus: (msg) => {
+    statusEl.textContent = msg;
+  },
+  onProgress: (p) => {
+    if (!whisperProgressWrap || !whisperProgressBar || !whisperProgressPct || !whisperProgressLabel) return;
+    if (p.status === 'progress' && typeof p.progress === 'number') {
+      const pct = Math.min(100, Math.round(p.progress));
+      whisperProgressWrap.classList.remove('hidden');
+      whisperProgressBar.style.width = `${pct}%`;
+      whisperProgressPct.textContent = `${pct}%`;
+      whisperProgressLabel.textContent = p.file ? `ডাউনলোড: ${p.file}` : 'মডেল ডাউনলোড হচ্ছে...';
+    } else if (p.status === 'done') {
+      whisperProgressBar.style.width = '100%';
+      whisperProgressPct.textContent = '100%';
+    }
+  },
+  onReady: (device) => {
+    if (whisperProgressWrap) whisperProgressWrap.classList.add('hidden');
+    statusEl.textContent = `Whisper Bangla প্রস্তুত (${device.toUpperCase()})।`;
+  },
+  onError: (err) => {
+    if (whisperProgressWrap) whisperProgressWrap.classList.add('hidden');
+    statusEl.textContent = `Whisper ত্রুটি: ${err.message}`;
+  }
+});
+
+let mediaRecorder = null;
+let mediaStream = null;
+let audioChunks = [];
+let isWhisperRecording = false;
+
+function stopWhisperTracks() {
+  if (mediaStream) {
+    mediaStream.getTracks().forEach(t => t.stop());
+    mediaStream = null;
+  }
+}
+
+async function startWhisperRecording() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusEl.textContent = 'এই ব্রাউজারে মাইক্রোফোন রেকর্ডিং সাপোর্ট করে না।';
+    return;
+  }
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+      ? 'audio/webm;codecs=opus'
+      : 'audio/webm';
+    mediaRecorder = new MediaRecorder(mediaStream, mimeType ? { mimeType } : undefined);
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) audioChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = async () => {
+      stopWhisperTracks();
+      isWhisperRecording = false;
+      updateMicUI(false);
+
+      if (audioChunks.length === 0) return;
+      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+      statusEl.textContent = 'Whisper দিয়ে ট্রান্সক্রাইব হচ্ছে...';
+
+      try {
+        const { text, elapsedMs, device } = await whisperEngine.transcribe(blob);
+        if (text) {
+          voiceInput.value = voiceInput.value.trim()
+            ? `${voiceInput.value.trim()}, ${text}`
+            : text;
+          runCalculation();
+          statusEl.textContent = `সম্পন্ন (${device.toUpperCase()}, ${(elapsedMs / 1000).toFixed(1)}s)।`;
+        } else {
+          statusEl.textContent = 'কোনো স্পষ্ট কথা শনাক্ত হয়নি।';
+        }
+      } catch (err) {
+        statusEl.textContent = `ট্রান্সক্রিপশন ত্রুটি: ${err.message}`;
+      }
+    };
+
+    mediaRecorder.start();
+    isWhisperRecording = true;
+    updateMicUI(true);
+    statusEl.textContent = 'রেকর্ডিং চলছে (Whisper Offline)... শেষ হলে "থামুন" বাটনে ট্যাপ করুন।';
+  } catch (err) {
+    stopWhisperTracks();
+    isWhisperRecording = false;
+    updateMicUI(false);
+    statusEl.textContent = `মাইক্রোফোন ত্রুটি: ${err.message}`;
+  }
+}
+
+function updateEngineUI() {
+  const isWhisper = voiceEngine && voiceEngine.value === 'whisper';
+  if (voiceLang) voiceLang.classList.toggle('hidden', isWhisper);
+  if (isWhisper) {
+    whisperEngine.preload();
+  }
+}
+
+if (voiceEngine) {
+  voiceEngine.addEventListener('change', () => {
+    localStorage.setItem(ENGINE_KEY, voiceEngine.value);
+    if (isListening && recognition) {
+      manualStop = true;
+      recognition.stop();
+    }
+    if (isWhisperRecording && mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+    updateEngineUI();
+  });
+}
 
 const DOMAIN_HINTS = [
   'মূল্য', 'দাম', 'স্ট্যাম্প', 'রেজিফিস', 'রেজিস্ট্রি',
@@ -246,8 +372,20 @@ if (voiceLang) {
 }
 
 micBtn.addEventListener('click', () => {
+  const activeEngine = voiceEngine ? voiceEngine.value : 'webspeech';
+
+  if (activeEngine === 'whisper') {
+    if (isWhisperRecording && mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+      statusEl.textContent = 'রেকর্ডিং শেষ, প্রসেস হচ্ছে...';
+      return;
+    }
+    startWhisperRecording();
+    return;
+  }
+
   if (!recognition) {
-    statusEl.textContent = 'এই ব্রাউজারে Web Speech API সাপোর্ট করে না। দয়া করে Chrome ব্যবহার করুন।';
+    statusEl.textContent = 'এই ব্রাউজারে Web Speech API সাপোর্ট করে না। Whisper Offline অথবা Chrome ব্যবহার করুন।';
     return;
   }
   if (isListening) {
@@ -266,6 +404,8 @@ micBtn.addEventListener('click', () => {
     statusEl.textContent = `মাইক্রোফোন চালু করা যায়নি: ${err.message}`;
   }
 });
+
+updateEngineUI();
 
 calcBtn.addEventListener('click', runCalculation);
 clearBtn.addEventListener('click', () => {

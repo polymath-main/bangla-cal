@@ -58,13 +58,18 @@
       </div>
 
       <div class="actions">
+        <select id="voiceLang" class="lang-select" aria-label="ভয়েস ভাষা">
+          <option value="bn-IN" selected>বাংলা (ভারত - bn-IN)</option>
+          <option value="bn-BD">বাংলা (বাংলাদেশ - bn-BD)</option>
+        </select>
         <button id="micBtn" class="btn mic" type="button">
           <span class="mic-dot"></span>
-          <span>বলুন (bn-BD)</span>
+          <span id="micLabel">বলুন</span>
         </button>
         <button id="calcBtn" class="btn primary" type="button">হিসাব করুন</button>
         <button id="clearBtn" class="btn ghost" type="button">মুছুন</button>
       </div>
+      <div id="interimPreview" class="interim hidden" aria-live="polite"></div>
       <div id="status" class="status" role="status" aria-live="polite"></div>
     </section>
 

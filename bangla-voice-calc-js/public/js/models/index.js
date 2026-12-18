@@ -13,6 +13,7 @@ export {
   computeDeedCalculation,
   createDeedWithCalculation,
   listDeedsByClient,
+  listAllDeedsWithCalculations,
   updateDeedKhoroch,
   deleteDeed,
   getClientLedgerSummary
@@ -22,5 +23,6 @@ export {
   createExpenseEntity,
   addExpense,
   listExpensesByClient,
+  listAllExpenses,
   deleteExpense
 } from './expense-model.js';

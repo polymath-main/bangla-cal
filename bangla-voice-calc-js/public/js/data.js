@@ -44,7 +44,7 @@ export const DEFAULT_PROFILES = [
     ttm_deed_type: "SALE_VILLAGE",
     variables: ["মূল্য", "স্ট্যাম্প"],
     rules: [
-      { item: "স্ট্যাম্প ডিউটি (১.৫% − স্ট্যাম্প + ব্যাংক ফি)", formula: "STAMP", operation: "ADD" },
+      { item: "স্ট্যাম্প (১.৫% − স্ট্যাম্প + ব্যাংক ফি)", formula: "STAMP", operation: "ADD" },
       { item: "রেজিস্ট্রি ফি (১% + ৩৮৮ + ব্যাংক ফি)", formula: "REG_FEE", operation: "ADD" },
       { item: "টাউন ট্যাক্স (৩% + ব্যাংক ফি)", formula: "TOWN_TAX", operation: "ADD" },
       { item: "স্থানীয় কর (২%)", formula: "LOCAL_TAX", operation: "ADD" }
@@ -57,7 +57,7 @@ export const DEFAULT_PROFILES = [
     ttm_deed_type: "SALE_TOWN",
     variables: ["মূল্য", "স্ট্যাম্প"],
     rules: [
-      { item: "স্ট্যাম্প ডিউটি (১.৫% − স্ট্যাম্প + ব্যাংক ফি)", formula: "STAMP", operation: "ADD" },
+      { item: "স্ট্যাম্প (১.৫% − স্ট্যাম্প + ব্যাংক ফি)", formula: "STAMP", operation: "ADD" },
       { item: "রেজিস্ট্রি ফি (১% + ৩৮৮ + ব্যাংক ফি)", formula: "REG_FEE", operation: "ADD" },
       { item: "টাউন ট্যাক্স (৩% + ব্যাংক ফি)", formula: "TOWN_TAX", operation: "ADD" },
       { item: "স্থানীয় কর (৩%)", formula: "LOCAL_TAX", operation: "ADD" }
@@ -70,7 +70,7 @@ export const DEFAULT_PROFILES = [
     ttm_deed_type: "SALE_TOWN_LAND",
     variables: ["মূল্য", "স্ট্যাম্প", "জমির_পরিমাণ"],
     rules: [
-      { item: "স্ট্যাম্প ডিউটি", formula: "STAMP", operation: "ADD" },
+      { item: "স্ট্যাম্প", formula: "STAMP", operation: "ADD" },
       { item: "রেজিস্ট্রি ফি", formula: "REG_FEE", operation: "ADD" },
       { item: "টাউন ট্যাক্স (৩%)", formula: "TOWN_TAX", operation: "ADD" },
       { item: "স্থানীয় কর (শতাংশ × ২৫,০০০)", formula: "LAND_FIXED", operation: "ADD" }
@@ -83,7 +83,7 @@ export const DEFAULT_PROFILES = [
     ttm_deed_type: "SALE_TOWN_FLAT",
     variables: ["মূল্য", "স্ট্যাম্প", "স্কয়ার_ফিট", "শতাংশ_দাম"],
     rules: [
-      { item: "স্ট্যাম্প ডিউটি", formula: "STAMP", operation: "ADD" },
+      { item: "স্ট্যাম্প", formula: "STAMP", operation: "ADD" },
       { item: "রেজিস্ট্রি ফি", formula: "REG_FEE", operation: "ADD" },
       { item: "টাউন ট্যাক্স (৩%)", formula: "TOWN_TAX", operation: "ADD" },
       { item: "স্থানীয় কর ১ (DSM ৩%)", formula: "LOCAL_TAX_1", operation: "ADD" },
@@ -99,7 +99,7 @@ export const DEFAULT_PROFILES = [
     ttm_deed_type: "SALE_TOWN_SHOP",
     variables: ["মূল্য", "স্ট্যাম্প", "স্কয়ার_ফিট", "শতাংশ_দাম"],
     rules: [
-      { item: "স্ট্যাম্প ডিউটি", formula: "STAMP", operation: "ADD" },
+      { item: "স্ট্যাম্প", formula: "STAMP", operation: "ADD" },
       { item: "রেজিস্ট্রি ফি", formula: "REG_FEE", operation: "ADD" },
       { item: "টাউন ট্যাক্স (৩%)", formula: "TOWN_TAX", operation: "ADD" },
       { item: "স্থানীয় কর ১ (DSM ৩%)", formula: "LOCAL_TAX_1", operation: "ADD" },
@@ -115,7 +115,7 @@ export const DEFAULT_PROFILES = [
     ttm_deed_type: "DEED_GIFT",
     variables: ["মূল্য", "স্ট্যাম্প"],
     rules: [
-      { item: "স্ট্যাম্প ডিউটি", formula: "STAMP", operation: "ADD" },
+      { item: "স্ট্যাম্প", formula: "STAMP", operation: "ADD" },
       { item: "রেজিস্ট্রি ফি", formula: "REG_FEE", operation: "ADD" },
       { item: "টাউন ট্যাক্স (৩%)", formula: "TOWN_TAX", operation: "ADD" }
     ]

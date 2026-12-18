@@ -119,28 +119,5 @@ export const DEFAULT_PROFILES = [
       { item: "রেজিস্ট্রি ফি", formula: "REG_FEE", operation: "ADD" },
       { item: "টাউন ট্যাক্স (৩%)", formula: "TOWN_TAX", operation: "ADD" }
     ]
-  },
-  {
-    id: "saf_kabla_urban",
-    profile_name: "সাফ কবলা শহর ভূমি (কাস্টম ৫.৫%)",
-    variables: ["মূল্য", "স্ট্যাম্প", "রেজিফিস", "উৎসকর", "খরচ"],
-    rules: [
-      { item: "মূল্য এর ৫.৫%", formula: "মূল্য * 0.055", operation: "ADD" },
-      { item: "স্ট্যাম্প বাদ", formula: "স্ট্যাম্প", operation: "SUB" },
-      { item: "রেজিফিস", formula: "রেজিফিস", operation: "ADD" },
-      { item: "উৎসকর", formula: "উৎসকর", operation: "ADD" },
-      { item: "খরচ", formula: "খরচ", operation: "ADD" }
-    ]
-  },
-  {
-    id: "free_mode",
-    profile_name: "ফ্রি মোড (সাধারণ হিসাব)",
-    variables: ["মূল্য", "শতকরা", "স্ট্যাম্প", "রেজিফিস", "খরচ"],
-    rules: [
-      { item: "শতকরা হিসাব", formula: "মূল্য * (শতকরা / 100)", operation: "ADD" },
-      { item: "স্ট্যাম্প বাদ", formula: "স্ট্যাম্প", operation: "SUB" },
-      { item: "রেজিফিস", formula: "রেজিফিস", operation: "ADD" },
-      { item: "খরচ", formula: "খরচ", operation: "ADD" }
-    ]
   }
 ];

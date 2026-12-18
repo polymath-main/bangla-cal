@@ -5,7 +5,7 @@ import { calculateWithProfile } from './engine.js';
 import { formatMoney, formatMemoText } from './formatter.js';
 import { WhisperOfflineEngine } from './whisper-engine.js';
 
-const STORAGE_KEY = 'bangla_voice_calc_profiles_v1';
+const STORAGE_KEY = 'bangla_voice_calc_profiles_v2';
 const REMOVED_PROFILE_IDS = new Set(['saf_kabla_urban', 'free_mode']);
 
 function loadProfiles() {
@@ -119,6 +119,7 @@ function renderManualInputs(profile) {
     const input = document.createElement('input');
     input.type = 'text';
     input.inputMode = 'decimal';
+    input.required = true;
     input.className = 'manual-input';
     input.placeholder = '0';
     input.dataset.varName = varName;

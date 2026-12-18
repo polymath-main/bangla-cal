@@ -134,6 +134,31 @@ export async function listDeedsByClient(clientId, date = null) {
   });
 }
 
+export async function updateDeedKhoroch(deedId, newKhoroch) {
+  const db = await openAppDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([STORES.DEEDS, STORES.CALCULATIONS], 'readwrite');
+    const deedStore = tx.objectStore(STORES.DEEDS);
+    const deedReq = deedStore.get(deedId);
+
+    deedReq.onsuccess = () => {
+      const existing = deedReq.result;
+      if (!existing) return;
+      const updatedDeed = {
+        ...existing,
+        extraExpense: Math.max(0, Number(newKhoroch || 0) || 0),
+        updatedAt: Date.now()
+      };
+      deedStore.put(updatedDeed);
+      const calc = computeDeedCalculation(updatedDeed);
+      tx.objectStore(STORES.CALCULATIONS).add(calc);
+    };
+
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
 export async function deleteDeed(deedId) {
   const db = await openAppDB();
   return new Promise((resolve, reject) => {

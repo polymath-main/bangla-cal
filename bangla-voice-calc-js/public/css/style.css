@@ -257,6 +257,23 @@ textarea {
   50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
 }
 
+.lang-select {
+  width: auto;
+  min-width: 170px;
+  padding: 9px 12px;
+  font-size: 0.9rem;
+}
+
+.interim {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+  font-size: 0.9rem;
+}
+
 .status {
   margin-top: 10px;
   font-size: 0.85rem;

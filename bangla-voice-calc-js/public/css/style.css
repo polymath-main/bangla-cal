@@ -350,6 +350,39 @@ textarea {
   min-height: 1.2em;
 }
 
+/* Top-Level View Nav (Calculator vs Client Dashboard) */
+.app-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.nav-tab {
+  min-height: 44px;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-tab.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(90, 178, 232, 0.35);
+}
+
 /* Mode Switch (Manual vs Voice) */
 .mode-switch {
   display: grid;
@@ -479,10 +512,10 @@ textarea {
 
 .breakdown-row {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px;
   border-radius: var(--radius-sm);
   background: var(--surface-elevated);
   font-size: 0.94rem;
@@ -494,36 +527,45 @@ textarea {
 }
 
 .breakdown-label {
-  color: var(--text);
-}
-
-.breakdown-row strong {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.breakdown-values {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.val-raw {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.val-fee {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.val-total {
   color: var(--text-strong);
+  font-weight: 600;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bd-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface-input);
+  border: 1px solid var(--border);
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.9rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.bd-cell.bd-total {
+  border-color: rgba(90, 178, 232, 0.32);
+  background: var(--accent-soft);
+}
+
+.bd-cell.bd-total strong {
+  color: var(--accent);
 }
 
 .breakdown-row.summary-row {

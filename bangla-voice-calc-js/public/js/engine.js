@@ -1,3 +1,5 @@
+import { calculateTTM } from './ttm-engine.js';
+
 export function safeEval(expr) {
   if (!/^[0-9+\-*/().\s]+$/.test(expr)) {
     throw new Error(`Invalid expression: ${expr}`);
@@ -7,6 +9,11 @@ export function safeEval(expr) {
 
 export function calculateWithProfile(parsedData, profile) {
   const varsMap = parsedData.variables || {};
+
+  if (profile.engine === 'ttm' && profile.ttm_deed_type) {
+    return calculateTTM(profile.ttm_deed_type, varsMap, profile.profile_name);
+  }
+
   const breakdown = [];
   let total = 0;
 

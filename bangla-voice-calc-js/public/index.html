@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=2" />
+  <link rel="stylesheet" href="./css/style.css?v=3" />
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -45,12 +45,29 @@
       </div>
     </section>
 
-    <section class="card input-card">
+    <section class="mode-switch" role="tablist" aria-label="ইনপুট মোড নির্বাচন">
+      <button id="modeManualBtn" class="mode-tab active" type="button" role="tab" aria-selected="true">ম্যানুয়াল ইনপুট</button>
+      <button id="modeVoiceBtn" class="mode-tab" type="button" role="tab" aria-selected="false">ভয়েস ইনপুট</button>
+    </section>
+
+    <section id="manualCard" class="card manual-card" aria-label="ম্যানুয়াল ইনপুট">
+      <div class="label-row">
+        <label>ম্যানুয়াল সংখ্যা ইনপুট (ইনলাইন ভিউ)</label>
+        <span class="hint">ইংরেজি অঙ্কে লিখুন (0-9) → বাংলায় দেখুন</span>
+      </div>
+      <div id="manualInputs" class="manual-grid"></div>
+      <div class="actions">
+        <button id="manualCalcBtn" class="btn primary" type="button">হিসাব করুন</button>
+        <button id="manualClearBtn" class="btn ghost" type="button">মুছুন</button>
+      </div>
+    </section>
+
+    <section id="voiceCard" class="card input-card hidden" aria-label="ভয়েস ইনপুট">
       <div class="label-row">
         <label for="voiceInput">ভয়েস ইনপুট / বাংলা লেখা</label>
         <span class="hint">উদাহরণ ট্যাপ করুন ↓</span>
       </div>
-      <textarea id="voiceInput" rows="3" placeholder="যেমন: মূল্য পাঁচ লাখ, স্ট্যাম্প একশো, রেজিফিস তিনশ আটাশি, উৎসকর পঞ্চাশ হাজার টাকা, খরচ ছয়শ টাকা"></textarea>
+      <textarea id="voiceInput" rows="3" placeholder="যেমন: মূল্য পাঁচ লাখ, স্ট্যাম্প একশো"></textarea>
 
       <div class="sample-chips">
         <button class="chip" type="button" data-profile="ttm_sale_town" data-sample="মূল্য পাঁচ লাখ, স্ট্যাম্প একশো">সাফ কবলা শহর (৫ লাখ)</button>
@@ -86,14 +103,6 @@
       <div id="status" class="status" role="status" aria-live="polite"></div>
     </section>
 
-    <section class="card manual-card" aria-label="ম্যানুয়াল ইনপুট">
-      <div class="label-row">
-        <label>ম্যানুয়াল সংখ্যা ইনপুট (ইনলাইন ভিউ)</label>
-        <span class="hint">ইংরেজি অঙ্কে লিখুন (0-9) → বাংলায় দেখুন</span>
-      </div>
-      <div id="manualInputs" class="manual-grid"></div>
-    </section>
-
     <section id="resultSection" class="card result-card hidden">
       <div class="result-header">
         <div>
@@ -114,11 +123,21 @@
       </div>
     </section>
 
+    <section id="historySection" class="card history-card" aria-label="পূর্ববর্তী হিসাবের ইতিহাস">
+      <div class="label-row">
+        <label>পূর্ববর্তী হিসাব (History)</label>
+        <button id="clearHistoryBtn" class="btn ghost btn-sm" type="button">ইতিহাস মুছুন</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <p class="history-empty">এখনো কোনো হিসাব সংরক্ষিত নেই।</p>
+      </div>
+    </section>
+
     <footer class="app-footer">
       <p>সম্পূর্ণ ক্লায়েন্ট-সাইড (Browser-based) • কাস্টম প্রোফাইল আপনার ডিভাইসেই সংরক্ষিত থাকে</p>
     </footer>
   </main>
 
-  <script type="module" src="./js/app.js?v=2"></script>
+  <script type="module" src="./js/app.js?v=3"></script>
 </body>
 </html>

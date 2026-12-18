@@ -4,7 +4,7 @@ const TRANSFORMERS_URL = [
   '/npm/@huggingface/transformers@3/dist/transformers.min.js'
 ].join('');
 
-const MODEL_ID = 'shamim1122/whisper-small-bangla-onnx';
+const MODEL_ID = 'onnx-community/whisper-small';
 let transcriber = null;
 let activeDevice = 'wasm';
 let transformersModule = null;

@@ -8,6 +8,7 @@ export function normalizeClientData(data = {}) {
     phone: String(data.phone || '').trim(),
     nid: String(data.nid || '').trim(),
     address: String(data.address || '').trim(),
+    defaultKhoroch: Number(data.defaultKhoroch || 0) || 0,
     createdAt: data.createdAt || now,
     updatedAt: now
   };

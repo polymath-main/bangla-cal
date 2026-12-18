@@ -1,10 +1,10 @@
-const CACHE_NAME = 'bangla-cal-pwa-v12';
+const CACHE_NAME = 'bangla-cal-pwa-v13';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/style.css?v=12',
-  './js/app.js?v=12',
+  './css/style.css?v=13',
+  './js/app.js?v=13',
   './js/client-controller.js',
   './js/data.js',
   './js/db.js',

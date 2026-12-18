@@ -1,9 +1,11 @@
 import {
   createClient,
   listClients,
+  updateClient,
   deleteClient,
   createDeedWithCalculation,
   listDeedsByClient,
+  updateDeedKhoroch,
   deleteDeed,
   addExpense,
   listExpensesByClient,
@@ -31,7 +33,10 @@ export function initClientController({
   const dashDateInput = document.getElementById('dashDateInput');
   const newClientNameInput = document.getElementById('newClientName');
   const newClientPhoneInput = document.getElementById('newClientPhone');
+  const newClientKhorochInput = document.getElementById('newClientKhoroch');
   const addClientBtn = document.getElementById('addClientBtn');
+  const editClientDefaultKhorochInput = document.getElementById('editClientDefaultKhoroch');
+  const saveClientKhorochBtn = document.getElementById('saveClientKhorochBtn');
   const deleteClientBtn = document.getElementById('deleteClientBtn');
   const calcTagClientSelect = document.getElementById('calcTagClientSelect');
   const tagDeedDateInput = document.getElementById('tagDeedDate');
@@ -140,9 +145,23 @@ export function initClientController({
             </div>
             <div class="dash-item-right">
               <strong>${formatMoney(deedTotal, true)} ৳</strong>
-              <button type="button" class="btn ghost btn-sm" data-del-deed="${deed.deedId}">মুছুন</button>
+              <div class="inline-khoroch-edit">
+                <input type="text" inputmode="decimal" class="khoroch-edit-input" value="${deedKhoroch}" data-khoroch-input="${deed.deedId}" aria-label="খরচ পরিবর্তন" />
+                <button type="button" class="btn secondary btn-sm" data-save-khoroch="${deed.deedId}">আপডেট</button>
+                <button type="button" class="btn ghost btn-sm" data-del-deed="${deed.deedId}">মুছুন</button>
+              </div>
             </div>
           `;
+          const khorochInputEl = row.querySelector(`[data-khoroch-input="${deed.deedId}"]`);
+          khorochInputEl.addEventListener('input', () => {
+            khorochInputEl.value = cleanNumericInput(khorochInputEl.value);
+          });
+          row.querySelector(`[data-save-khoroch="${deed.deedId}"]`).addEventListener('click', async () => {
+            const newVal = Number(cleanNumericInput(khorochInputEl.value || 0)) || 0;
+            await updateDeedKhoroch(deed.deedId, newVal);
+            await renderDashboard();
+            if (setStatus) setStatus('খরচ আপডেট করা হয়েছে।');
+          });
           row.querySelector(`[data-del-deed="${deed.deedId}"]`).addEventListener('click', async () => {
             await deleteDeed(deed.deedId);
             await renderDashboard();
@@ -185,20 +204,50 @@ export function initClientController({
     if (dashKhorochTotalEl) dashKhorochTotalEl.textContent = `${formatMoney(sumKhoroch, true)} ৳`;
     if (dashManualExpTotalEl) dashManualExpTotalEl.textContent = `${formatMoney(sumManual, true)} ৳`;
     if (dashGrandTotalEl) dashGrandTotalEl.textContent = `${formatMoney(grandTotal, true)} ৳`;
+
+    const activeClient = clientsCache.find((c) => c.clientId === clientId);
+    if (editClientDefaultKhorochInput) {
+      editClientDefaultKhorochInput.value = activeClient && activeClient.defaultKhoroch ? String(activeClient.defaultKhoroch) : '';
+    }
+  }
+
+  if (newClientKhorochInput) {
+    newClientKhorochInput.addEventListener('input', () => {
+      newClientKhorochInput.value = cleanNumericInput(newClientKhorochInput.value);
+    });
+  }
+
+  if (editClientDefaultKhorochInput) {
+    editClientDefaultKhorochInput.addEventListener('input', () => {
+      editClientDefaultKhorochInput.value = cleanNumericInput(editClientDefaultKhorochInput.value);
+    });
+  }
+
+  if (saveClientKhorochBtn) {
+    saveClientKhorochBtn.addEventListener('click', async () => {
+      const clientId = dashClientSelect ? dashClientSelect.value : '';
+      if (!clientId) return;
+      const defaultKhoroch = Number(cleanNumericInput(editClientDefaultKhorochInput?.value || 0)) || 0;
+      await updateClient(clientId, { defaultKhoroch });
+      await refreshClients(clientId);
+      if (setStatus) setStatus('ক্লায়েন্টের ডিফল্ট খরচ আপডেট হয়েছে।');
+    });
   }
 
   if (addClientBtn) {
     addClientBtn.addEventListener('click', async () => {
       const name = newClientNameInput ? newClientNameInput.value.trim() : '';
       const phone = newClientPhoneInput ? newClientPhoneInput.value.trim() : '';
+      const defaultKhoroch = Number(cleanNumericInput(newClientKhorochInput?.value || 0)) || 0;
       if (!name) {
         if (setStatus) setStatus('ক্লায়েন্টের নাম লিখুন।');
         return;
       }
       try {
-        const created = await createClient({ name, phone });
+        const created = await createClient({ name, phone, defaultKhoroch });
         if (newClientNameInput) newClientNameInput.value = '';
         if (newClientPhoneInput) newClientPhoneInput.value = '';
+        if (newClientKhorochInput) newClientKhorochInput.value = '';
         await refreshClients(created.clientId);
         if (setStatus) setStatus(`"${created.name}" ক্লায়েন্ট যোগ হয়েছে।`);
       } catch (err) {
@@ -232,6 +281,16 @@ export function initClientController({
     });
   }
 
+  if (calcTagClientSelect) {
+    calcTagClientSelect.addEventListener('change', () => {
+      const selectedId = calcTagClientSelect.value;
+      const client = clientsCache.find((c) => c.clientId === selectedId);
+      if (tagDeedKhorochInput) {
+        tagDeedKhorochInput.value = client && client.defaultKhoroch ? String(client.defaultKhoroch) : '';
+      }
+    });
+  }
+
   if (tagSaveDeedBtn) {
     tagSaveDeedBtn.addEventListener('click', async () => {
       const clientId = calcTagClientSelect ? calcTagClientSelect.value : '';
@@ -239,9 +298,11 @@ export function initClientController({
         if (setStatus) setStatus('দলিল সেভ করতে প্রথমে একজন ক্লায়েন্ট ট্যাগ করুন।');
         return;
       }
+      const client = clientsCache.find((c) => c.clientId === clientId);
       const profile = getActiveProfile();
       const vars = getCurrentManualValues();
-      const extraExpense = Number(cleanNumericInput(tagDeedKhorochInput?.value || 0)) || 0;
+      const rawKhoroch = tagDeedKhorochInput ? cleanNumericInput(tagDeedKhorochInput.value) : '';
+      const extraExpense = rawKhoroch !== '' ? Number(rawKhoroch) : Number(client?.defaultKhoroch || 0);
       const date = tagDeedDateInput?.value || getLocalDateString();
 
       try {

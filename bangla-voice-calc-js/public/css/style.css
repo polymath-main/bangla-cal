@@ -408,9 +408,70 @@ textarea {
   color: var(--muted);
 }
 
+/* Inline Manual Input Grid */
+.manual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.manual-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--border);
+}
+
+.manual-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+.manual-item-label {
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+.manual-item-bn {
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.manual-input {
+  padding: 8px 10px;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  background: rgba(15, 23, 42, 0.55);
+  font-size: 0.92rem;
+}
+
+.breakdown-row strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 520px) {
   body { padding: 18px 12px 36px; }
   .card { padding: 16px; }
   .result-actions .btn { flex: 1; }
   .total-box { width: 100%; text-align: left; }
+  .manual-grid { grid-template-columns: 1fr; }
 }

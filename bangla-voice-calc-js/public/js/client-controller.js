@@ -49,6 +49,7 @@ export function initClientController({
 
   const dashDeedList = document.getElementById('dashDeedList');
   const dashExpenseList = document.getElementById('dashExpenseList');
+  const dashDailyTotalsList = document.getElementById('dashDailyTotalsList');
   const dashRawTotalEl = document.getElementById('dashRawTotal');
   const dashKhorochTotalEl = document.getElementById('dashKhorochTotal');
   const dashManualExpTotalEl = document.getElementById('dashManualExpTotal');
@@ -109,6 +110,7 @@ export function initClientController({
     if (!clientId) {
       if (dashDeedList) dashDeedList.innerHTML = '<p class="history-empty">প্রথমে একজন ক্লায়েন্ট যোগ বা নির্বাচন করুন।</p>';
       if (dashExpenseList) dashExpenseList.innerHTML = '<p class="history-empty">কোনো খরচ নেই।</p>';
+      if (dashDailyTotalsList) dashDailyTotalsList.innerHTML = '<p class="history-empty">কোনো দিনভিত্তিক হিসাব নেই।</p>';
       if (dashRawTotalEl) dashRawTotalEl.textContent = '০.০০ ৳';
       if (dashKhorochTotalEl) dashKhorochTotalEl.textContent = '০.০০ ৳';
       if (dashManualExpTotalEl) dashManualExpTotalEl.textContent = '০.০০ ৳';
@@ -208,6 +210,61 @@ export function initClientController({
     const activeClient = clientsCache.find((c) => c.clientId === clientId);
     if (editClientDefaultKhorochInput) {
       editClientDefaultKhorochInput.value = activeClient && activeClient.defaultKhoroch ? String(activeClient.defaultKhoroch) : '';
+    }
+
+    // Render Total Expenses Per Day for this client across all dates
+    if (dashDailyTotalsList) {
+      const [allClientDeeds, allClientExpenses] = await Promise.all([
+        listDeedsByClient(clientId, null),
+        listExpensesByClient(clientId, null)
+      ]);
+      const dayMap = new Map();
+      const ensureDay = (dStr) => {
+        if (!dayMap.has(dStr)) {
+          dayMap.set(dStr, { date: dStr, deeds: 0, raw: 0, khoroch: 0, manual: 0, total: 0 });
+        }
+        return dayMap.get(dStr);
+      };
+      for (const { deed, calculation } of allClientDeeds) {
+        const dStr = deed.date || getLocalDateString(deed.createdAt);
+        const day = ensureDay(dStr);
+        const raw = Number(calculation.rawTotal || 0);
+        const khoroch = Number(calculation.extraExpense || 0);
+        day.deeds += 1;
+        day.raw += raw;
+        day.khoroch += khoroch;
+        day.total += raw + khoroch;
+      }
+      for (const exp of allClientExpenses) {
+        const dStr = exp.date || getLocalDateString(exp.createdAt);
+        const day = ensureDay(dStr);
+        const amt = Number(exp.amount || 0);
+        day.manual += amt;
+        day.total += amt;
+      }
+      const dayRows = Array.from(dayMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+      dashDailyTotalsList.innerHTML = '';
+      if (dayRows.length === 0) {
+        dashDailyTotalsList.innerHTML = '<p class="history-empty">এখনো কোনো দিনভিত্তিক হিসাব নেই।</p>';
+      } else {
+        for (const r of dayRows) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `history-item${r.date === selectedDate ? ' active-day' : ''}`;
+          btn.innerHTML = `
+            <div class="history-meta">
+              <span class="history-title">${enToBnDigits(r.date)}</span>
+              <span class="history-time">দলিল: ${enToBnDigits(r.deeds)}টি • র: ${formatMoney(r.raw, true)} ৳ • খরচ: ${formatMoney(r.khoroch + r.manual, true)} ৳</span>
+            </div>
+            <span class="history-total">${formatMoney(r.total, true)} ৳</span>
+          `;
+          btn.addEventListener('click', () => {
+            if (dashDateInput) dashDateInput.value = r.date;
+            renderDashboard();
+          });
+          dashDailyTotalsList.appendChild(btn);
+        }
+      }
     }
   }
 

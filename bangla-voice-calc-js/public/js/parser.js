@@ -9,18 +9,61 @@ export const KEYWORDS = {
   "শতকরা": ["পার্সেন্ট", "পারসেন্ট", "পার্সেন", "শতাংশ", "%"]
 };
 
-export function parseVoiceInput(sentence) {
+const ALL_ALIASES = Object.values(KEYWORDS)
+  .flat()
+  .sort((a, b) => b.length - a.length);
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function splitByKeywordBoundaries(text) {
+  const aliasPattern = ALL_ALIASES.map(escapeRegex).join('|');
+  const boundaryRegex = new RegExp(`(?<!^)(?=(?:${aliasPattern}))`, 'g');
+  return text
+    .split(boundaryRegex)
+    .map(part => part.trim())
+    .filter(Boolean);
+}
+
+export function detectSuspiciousNumber(chunk, num) {
+  const digitsOnly = chunk.replace(/[^0-9]/g, '');
+  const hasMultiplier = /(লাখ|লক্ষ|হাজার|কোটি)/.test(chunk);
+  if (!hasMultiplier && digitsOnly.length >= 6) {
+    return {
+      raw: digitsOnly,
+      value: num,
+      chunk,
+      reason: 'একসাথে অনেকগুলো সংখ্যা চলে এসেছে (যেমন: ২০০৩৮৮২৬৪) — দয়া করে যাচাই করুন।'
+    };
+  }
+  return null;
+}
+
+export function parseVoiceInput(sentence, expectedOrder = []) {
   const normalized = normalizeBanglaSTT(sentence);
-  const chunks = normalized
+  const rawChunks = normalized
     .split(/[,।]| এবং | আর /)
     .map(c => c.trim())
     .filter(Boolean);
 
-  const extracted = { variables: {}, free_items: [] };
+  // Also split chunks that have multiple keywords with no commas between them
+  const chunks = rawChunks.flatMap(chunk => splitByKeywordBoundaries(chunk));
+
+  const extracted = {
+    variables: {},
+    free_items: [],
+    warnings: []
+  };
 
   for (const chunk of chunks) {
     const num = bnTextToNumber(chunk);
     if (num === null) continue;
+
+    const warning = detectSuspiciousNumber(chunk, num);
+    if (warning) {
+      extracted.warnings.push(warning);
+    }
 
     const isSub = ["বাদ", "বিয়োগ", "বিয়োগ", "কম", "মাইনাস"].some(w => chunk.includes(w));
     const op = isSub ? "SUB" : "ADD";
@@ -42,6 +85,22 @@ export function parseVoiceInput(sentence) {
     } else {
       extracted.free_items.push({ label: chunk, value: num, op });
     }
+  }
+
+  // Positional fallback when STT drops a variable name (e.g. "লভ ২০ লাখ ৫০ হাজার")
+  if (expectedOrder.length > 0 && extracted.free_items.length > 0) {
+    const remainingFree = [];
+    for (const item of extracted.free_items) {
+      const nextMissing = expectedOrder.find(
+        varName => !Object.prototype.hasOwnProperty.call(extracted.variables, varName)
+      );
+      if (nextMissing) {
+        extracted.variables[nextMissing] = item.value;
+      } else {
+        remainingFree.push(item);
+      }
+    }
+    extracted.free_items = remainingFree;
   }
 
   return extracted;

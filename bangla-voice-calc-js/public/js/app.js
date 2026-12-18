@@ -166,8 +166,35 @@ function renderResult(result, warningText = '') {
   for (const row of result.breakdown) {
     const div = document.createElement('div');
     div.className = `breakdown-row ${row.sign === '-' ? 'sub' : 'add'}`;
-    div.innerHTML = `<span>${row.sign === '-' ? '−' : '+'} ${row.item}</span><strong>${formatMoney(row.amount, true)} ৳</strong>`;
+    if (row.bank_fee && row.bank_fee > 0) {
+      div.innerHTML = `
+        <span class="breakdown-label">${row.sign === '-' ? '−' : '+'} ${row.item}</span>
+        <span class="breakdown-values">
+          <span class="val-raw">মূল: ${formatMoney(row.base, true)} ৳</span>
+          <span class="val-fee">+ ফি: ${formatMoney(row.bank_fee, true)} ৳</span>
+          <strong class="val-total">ফি সহ: ${formatMoney(row.amount, true)} ৳</strong>
+        </span>`;
+    } else {
+      div.innerHTML = `
+        <span class="breakdown-label">${row.sign === '-' ? '−' : '+'} ${row.item}</span>
+        <span class="breakdown-values">
+          <strong class="val-total">${formatMoney(row.amount, true)} ৳</strong>
+        </span>`;
+    }
     breakdownList.appendChild(div);
+  }
+
+  if (typeof result.total_base === 'number' && result.total_bank_fee > 0) {
+    const summaryRow = document.createElement('div');
+    summaryRow.className = 'breakdown-row summary-row';
+    summaryRow.innerHTML = `
+      <span class="breakdown-label">মোট (ফি ছাড়া → ফি সহ)</span>
+      <span class="breakdown-values">
+        <span class="val-raw">মূল: ${formatMoney(result.total_base, true)} ৳</span>
+        <span class="val-fee">+ ফি: ${formatMoney(result.total_bank_fee, true)} ৳</span>
+        <strong class="val-total">ফি সহ: ${formatMoney(result.total, true)} ৳</strong>
+      </span>`;
+    breakdownList.appendChild(summaryRow);
   }
 
   resultSection.classList.remove('hidden');

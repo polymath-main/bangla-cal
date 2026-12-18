@@ -109,30 +109,140 @@ document.querySelectorAll('.chip[data-sample]').forEach(chip => {
   });
 });
 
-// Voice Recognition (Web Speech API)
+// Voice Recognition (Web Speech API) — continuous mode for long inputs
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const LANG_KEY = 'bangla_voice_calc_lang_v1';
+const SAVED_LANG = localStorage.getItem(LANG_KEY);
+if (voiceLang && SAVED_LANG) voiceLang.value = SAVED_LANG;
+
+const DOMAIN_HINTS = [
+  'মূল্য', 'দাম', 'স্ট্যাম্প', 'রেজিফিস', 'রেজিস্ট্রি',
+  'উৎসকর', 'উৎস কর', 'খরচ', 'পার্সেন্ট', 'শতাংশ',
+  'লাখ', 'লক্ষ', 'হাজার', 'কোটি', 'টাকা', 'বাদ', 'যোগ'
+];
+
+function pickBestAlternative(result) {
+  let best = result[0].transcript;
+  let bestScore = -1;
+  for (let i = 0; i < result.length; i++) {
+    const text = result[i].transcript || '';
+    const confidence = result[i].confidence || 0;
+    let score = confidence;
+    if (/[0-9০-৯]/.test(text)) score += 0.35;
+    for (const hint of DOMAIN_HINTS) {
+      if (text.includes(hint)) score += 0.25;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = text;
+    }
+  }
+  return best.trim();
+}
+
 let recognition = null;
+let isListening = false;
+let manualStop = true;
+let sessionBaseText = '';
+let sessionFinalText = '';
+
+function updateMicUI(listening) {
+  isListening = listening;
+  micBtn.classList.toggle('listening', listening);
+  if (micLabel) micLabel.textContent = listening ? 'থামুন' : 'বলুন';
+  if (!listening && interimPreview) {
+    interimPreview.classList.add('hidden');
+    interimPreview.textContent = '';
+  }
+}
+
 if (SpeechRecognition) {
   recognition = new SpeechRecognition();
-  recognition.lang = 'bn-BD';
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 3;
+  recognition.lang = voiceLang ? voiceLang.value : 'bn-IN';
 
   recognition.onstart = () => {
-    micBtn.classList.add('listening');
-    statusEl.textContent = 'শুনছি... বাংলায় বলুন।';
+    updateMicUI(true);
+    statusEl.textContent = 'শুনছি... লম্বা বাক্য বলুন, শেষ হলে "থামুন" বাটনে ট্যাপ করুন।';
   };
+
   recognition.onend = () => {
-    micBtn.classList.remove('listening');
+    // Auto-restart on brief silence timeouts until the user manually stops
+    if (!manualStop) {
+      sessionBaseText = voiceInput.value.trim();
+      sessionFinalText = '';
+      try {
+        recognition.start();
+        return;
+      } catch {
+        // fall through to stop UI
+      }
+    }
+    updateMicUI(false);
+    if (voiceInput.value.trim()) runCalculation();
   };
+
   recognition.onerror = (e) => {
+    if (e.error === 'no-speech' && !manualStop) {
+      return;
+    }
     statusEl.textContent = `মাইক্রোফোন ত্রুটি: ${e.error}`;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      manualStop = true;
+      updateMicUI(false);
+    }
   };
+
   recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    voiceInput.value = voiceInput.value ? `${voiceInput.value}, ${transcript}` : transcript;
-    runCalculation();
+    let interimText = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const res = event.results[i];
+      if (res.isFinal) {
+        const best = pickBestAlternative(res);
+        if (best) {
+          sessionFinalText = sessionFinalText ? `${sessionFinalText}, ${best}` : best;
+        }
+      } else {
+        interimText += res[0].transcript;
+      }
+    }
+
+    const combined = [sessionBaseText, sessionFinalText].filter(Boolean).join(', ');
+    if (combined) {
+      voiceInput.value = combined;
+      runCalculation();
+    }
+
+    if (interimPreview) {
+      if (interimText.trim()) {
+        interimPreview.textContent = `শুনছি: ${interimText.trim()}`;
+        interimPreview.classList.remove('hidden');
+      } else {
+        interimPreview.classList.add('hidden');
+      }
+    }
   };
+}
+
+if (voiceLang) {
+  voiceLang.addEventListener('change', () => {
+    localStorage.setItem(LANG_KEY, voiceLang.value);
+    if (recognition) {
+      recognition.lang = voiceLang.value;
+      if (isListening) {
+        manualStop = true;
+        recognition.stop();
+        setTimeout(() => {
+          manualStop = false;
+          sessionBaseText = voiceInput.value.trim();
+          sessionFinalText = '';
+          recognition.start();
+        }, 250);
+      }
+    }
+  });
 }
 
 micBtn.addEventListener('click', () => {
@@ -140,7 +250,21 @@ micBtn.addEventListener('click', () => {
     statusEl.textContent = 'এই ব্রাউজারে Web Speech API সাপোর্ট করে না। দয়া করে Chrome ব্যবহার করুন।';
     return;
   }
-  recognition.start();
+  if (isListening) {
+    manualStop = true;
+    recognition.stop();
+    statusEl.textContent = 'ভয়েস ইনপুট থামানো হয়েছে।';
+    return;
+  }
+  manualStop = false;
+  sessionBaseText = voiceInput.value.trim();
+  sessionFinalText = '';
+  recognition.lang = voiceLang ? voiceLang.value : 'bn-IN';
+  try {
+    recognition.start();
+  } catch (err) {
+    statusEl.textContent = `মাইক্রোফোন চালু করা যায়নি: ${err.message}`;
+  }
 });
 
 calcBtn.addEventListener('click', runCalculation);

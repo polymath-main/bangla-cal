@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#0f141c"/>
+  <rect x="40" y="40" width="432" height="432" rx="84" fill="#161d27" stroke="#263244" stroke-width="12"/>
+  <rect x="108" y="96" width="296" height="96" rx="22" fill="#1c2533" stroke="#5ab2e8" stroke-width="8"/>
+  <text x="256" y="164" text-anchor="middle" font-family="Noto Sans Bengali, sans-serif" font-size="68" font-weight="700" fill="#5ab2e8">৳</text>
+  <rect x="108" y="232" width="84" height="72" rx="16" fill="#1c2533"/>
+  <rect x="214" y="232" width="84" height="72" rx="16" fill="#1c2533"/>
+  <rect x="320" y="232" width="84" height="72" rx="16" fill="#1c2533"/>
+  <rect x="108" y="328" width="84" height="72" rx="16" fill="#1c2533"/>
+  <rect x="214" y="328" width="84" height="72" rx="16" fill="#1c2533"/>
+  <rect x="320" y="328" width="84" height="72" rx="16" fill="#3b93ca"/>
+</svg>

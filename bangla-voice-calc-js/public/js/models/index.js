@@ -1,4 +1,4 @@
-export { openAppDB, STORES, generateId } from './db.js';
+export { openAppDB, STORES, generateId, getLocalDateString } from './db.js';
 export {
   normalizeClientData,
   createClient,
@@ -16,3 +16,10 @@ export {
   deleteDeed,
   getClientLedgerSummary
 } from './deed-model.js';
+export {
+  EXPENSE_TYPES,
+  createExpenseEntity,
+  addExpense,
+  listExpensesByClient,
+  deleteExpense
+} from './expense-model.js';

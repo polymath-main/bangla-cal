@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=17" />
+  <link rel="stylesheet" href="./css/style.css?v=18" />
 </head>
 <body>
   <main class="app-shell">
@@ -26,7 +26,8 @@
 
     <nav class="app-nav" role="tablist" aria-label="প্রধান মেনু">
       <button id="viewCalcBtn" class="nav-tab active" type="button" role="tab" aria-selected="true">ক্যালকুলেটর</button>
-      <button id="viewDashBtn" class="nav-tab" type="button" role="tab" aria-selected="false">ক্লায়েন্ট ড্যাশবোর্ড</button>
+      <button id="viewDashBtn" class="nav-tab" type="button" role="tab" aria-selected="false">ক্লায়েন্ট</button>
+      <button id="viewAnalysisBtn" class="nav-tab" type="button" role="tab" aria-selected="false">বিশ্লেষণ</button>
     </nav>
 
     <div id="calculatorView">
@@ -218,11 +219,82 @@
           <p class="history-empty">কোনো খরচ নেই।</p>
         </div>
       </div>
+      <div class="dash-section">
+        <h3>দিনভিত্তিক মোট খরচ (ট্যাপ করে তারিখ দেখুন)</h3>
+        <div id="dashDailyTotalsList" class="dash-list">
+          <p class="history-empty">কোনো দিনভিত্তিক হিসাব নেই।</p>
+        </div>
+      </div>
     </section>
+    </div>
+
+    <div id="analysisView" class="hidden">
+      <section class="card analysis-card" aria-label="বিশ্লেষণ ও পরিসংখ্যান ড্যাশবোর্ড">
+        <div class="label-row">
+          <label>বিশ্লেষণ ও পরিসংখ্যান ড্যাশবোর্ড</label>
+          <span class="hint">সকল ক্লায়েন্ট ও দলিলের সামগ্রিক হিসাব</span>
+        </div>
+
+        <div class="dash-summary-grid">
+          <div class="summary-chip">
+            <span>মোট দলিল</span>
+            <strong id="anaTotalDeeds">০</strong>
+          </div>
+          <div class="summary-chip">
+            <span>মোট ক্লায়েন্ট</span>
+            <strong id="anaTotalClients">০</strong>
+          </div>
+          <div class="summary-chip">
+            <span>দলিলের র মোট</span>
+            <strong id="anaTotalRaw">০.০০ ৳</strong>
+          </div>
+          <div class="summary-chip">
+            <span>দলিল খরচ মোট</span>
+            <strong id="anaTotalKhoroch">০.০০ ৳</strong>
+          </div>
+          <div class="summary-chip">
+            <span>ম্যানুয়াল খরচ</span>
+            <strong id="anaTotalManual">০.০০ ৳</strong>
+          </div>
+          <div class="summary-chip">
+            <span>গড় প্রতি দলিল</span>
+            <strong id="anaAvgDeed">০.০০ ৳</strong>
+          </div>
+          <div class="summary-chip">
+            <span>গড় প্রতি দিন</span>
+            <strong id="anaAvgDay">০.০০ ৳</strong>
+          </div>
+          <div class="summary-chip summary-grand">
+            <span>সর্বমোট</span>
+            <strong id="anaGrandTotal">০.০০ ৳</strong>
+          </div>
+        </div>
+
+        <div class="dash-section">
+          <h3>দলিলের ধরন অনুযায়ী পরিসংখ্যান</h3>
+          <div id="anaByTypeList" class="dash-list">
+            <p class="history-empty">এখনো কোনো দলিল সংরক্ষিত নেই।</p>
+          </div>
+        </div>
+
+        <div class="dash-section">
+          <h3>ক্লায়েন্ট অনুযায়ী খরচ</h3>
+          <div id="anaByClientList" class="dash-list">
+            <p class="history-empty">কোনো ক্লায়েন্টের ডেটা নেই।</p>
+          </div>
+        </div>
+
+        <div class="dash-section">
+          <h3>তারিখ অনুযায়ী মোট হিসাব</h3>
+          <div id="anaByDateList" class="dash-list">
+            <p class="history-empty">কোনো তারিখভিত্তিক রেকর্ড নেই।</p>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
-  <script type="module" src="./js/app.js?v=17"></script>
+  <script type="module" src="./js/app.js?v=18"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

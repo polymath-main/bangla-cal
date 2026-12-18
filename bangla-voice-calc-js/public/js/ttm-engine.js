@@ -1,3 +1,5 @@
+import { formatMoney } from './formatter.js';
+
 export function toInt(value) {
   if (typeof value !== 'number' || Number.isNaN(value)) {
     throw new Error('Invalid number input');
@@ -144,7 +146,7 @@ export function calculateTTM(deedType, varsMap, profileName) {
 
     const label = TTM_DISPLAY_NAMES[rule.name] || rule.name;
     const detail = result.bank_fee > 0
-      ? `${label} (মূল: ${result.base} + ব্যাংক ফি: ${result.bank_fee})`
+      ? `${label} (মূল: ${formatMoney(result.base, true)} + ব্যাংক ফি: ${formatMoney(result.bank_fee, true)})`
       : label;
 
     breakdown.push({

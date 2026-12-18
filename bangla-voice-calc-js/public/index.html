@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="description" content="বাংলায় মুখে বলে বা লিখে জমির রেজিস্ট্রি খরচ, স্ট্যাম্প ডিউটি ও প্রিসেট ফর্মুলা অনুযায়ী তাৎক্ষণিক হিসাব করার ক্যালকুলেটর।" />
+  <title>বাংলা ভয়েস ও প্রিসেট ক্যালকুলেটর</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand-badge">ভয়েস + প্রিসেট ইঞ্জিন</div>
+      <h1>বাংলা ভয়েস ক্যালকুলেটর</h1>
+      <p>মুখে বলুন বা লিখুন — প্রিসেট ফর্মুলা অনুযায়ী তাৎক্ষণিক ব্রেকডাউন ও মেমো পান</p>
+    </header>
+
+    <section class="card profile-card">
+      <div class="profile-row">
+        <div class="field">
+          <label for="profileSelect">সক্রিয় প্রিসেট প্রোফাইল</label>
+          <select id="profileSelect"></select>
+        </div>
+        <button id="toggleProfileBtn" class="btn secondary" type="button">+ নতুন প্রোফাইল</button>
+      </div>
+
+      <div id="activeRulePreview" class="rule-chips" aria-label="সক্রিয় ফর্মুলা"></div>
+
+      <div id="profileBuilder" class="hidden builder">
+        <h3>নতুন প্রোফাইল তৈরি করুন</h3>
+        <div class="builder-grid">
+          <input id="newProfileName" type="text" placeholder="প্রোফাইলের নাম (যেমন: হেবা দলিল)" />
+          <input id="newProfilePercent" type="number" step="0.1" placeholder="মূল্য এর শতকরা হার (যেমন: 5.5)" />
+        </div>
+        <div class="actions">
+          <button id="saveProfileBtn" class="btn primary" type="button">প্রোফাইল সেভ করুন</button>
+          <button id="cancelProfileBtn" class="btn secondary" type="button">বাতিল</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card input-card">
+      <div class="label-row">
+        <label for="voiceInput">ভয়েস ইনপুট / বাংলা লেখা</label>
+        <span class="hint">উদাহরণ ট্যাপ করুন ↓</span>
+      </div>
+      <textarea id="voiceInput" rows="3" placeholder="যেমন: মূল্য পাঁচ লাখ, স্ট্যাম্প একশো, রেজিফিস তিনশ আটাশি, উৎসকর পঞ্চাশ হাজার টাকা, খরচ ছয়শ টাকা"></textarea>
+
+      <div class="sample-chips">
+        <button class="chip" type="button" data-sample="মূল্য পাঁচ লাখ, স্ট্যাম্প একশো, রেজিফিস তিনশ আটাশি, উৎসকর পঞ্চাশ হাজার টাকা, খরচ ছয়শ টাকা">সাফ কবলা (৫ লাখ)</button>
+        <button class="chip" type="button" data-sample="দুই লাখ বিশ হাজার মূল্য, সাড়ে সাত পার্সেন্ট, দুইশ টাকা স্ট্যাম্প বাদ, তিনশ আটাশি টাকা রেজিস্ট্রি ফিস, খরচ ছয়শ টাকা">ফ্রি মোড (২.২০ লাখ, ৭.৫%)</button>
+      </div>
+
+      <div class="actions">
+        <button id="micBtn" class="btn mic" type="button">
+          <span class="mic-dot"></span>
+          <span>বলুন (bn-BD)</span>
+        </button>
+        <button id="calcBtn" class="btn primary" type="button">হিসাব করুন</button>
+        <button id="clearBtn" class="btn ghost" type="button">মুছুন</button>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="resultSection" class="card result-card hidden">
+      <div class="result-header">
+        <div>
+          <span class="result-kicker">প্রোফাইল ফলাফল</span>
+          <h2 id="resultProfileName"></h2>
+        </div>
+        <div class="total-box">
+          <span class="total-label">সর্বমোট</span>
+          <span class="total-value"><span id="totalAmount">০.০০</span> ৳</span>
+        </div>
+      </div>
+
+      <div id="breakdownList" class="breakdown"></div>
+
+      <div class="actions result-actions">
+        <button id="copyBtn" class="btn secondary" type="button">📋 মেমো কপি করুন</button>
+        <button id="whatsappBtn" class="btn whatsapp" type="button">WhatsApp-এ শেয়ার</button>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p>সম্পূর্ণ ক্লায়েন্ট-সাইড (Browser-based) • কাস্টম প্রোফাইল আপনার ডিভাইসেই সংরক্ষিত থাকে</p>
+    </footer>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

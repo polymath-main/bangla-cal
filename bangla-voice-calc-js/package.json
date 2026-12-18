@@ -1,0 +1,10 @@
+{
+  "name": "bangla-voice-calc-js",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Bangla Voice & Preset Calculator - Fully functional ES Module & Web App",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/calc.test.js"
+  }
+}

@@ -4,6 +4,7 @@ import { parseVoiceInput } from './parser.js';
 import { calculateWithProfile } from './engine.js';
 import { formatMoney, formatMemoText } from './formatter.js';
 import { WhisperOfflineEngine } from './whisper-engine.js';
+import { saveHistory, loadHistory, clearHistory } from './db.js';
 
 const STORAGE_KEY = 'bangla_voice_calc_profiles_v2';
 const REMOVED_PROFILE_IDS = new Set(['saf_kabla_urban', 'free_mode']);
@@ -36,8 +37,16 @@ let lastResult = null;
 
 const profileSelect = document.getElementById('profileSelect');
 const activeRulePreview = document.getElementById('activeRulePreview');
+const modeManualBtn = document.getElementById('modeManualBtn');
+const modeVoiceBtn = document.getElementById('modeVoiceBtn');
+const manualCard = document.getElementById('manualCard');
+const voiceCard = document.getElementById('voiceCard');
 const manualInputsEl = document.getElementById('manualInputs');
+const manualCalcBtn = document.getElementById('manualCalcBtn');
+const manualClearBtn = document.getElementById('manualClearBtn');
 const voiceInput = document.getElementById('voiceInput');
+const historyListEl = document.getElementById('historyList');
+const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 const voiceEngine = document.getElementById('voiceEngine');
 const voiceLang = document.getElementById('voiceLang');
 const micBtn = document.getElementById('micBtn');
@@ -521,7 +530,148 @@ micBtn.addEventListener('click', () => {
 
 updateEngineUI();
 
-calcBtn.addEventListener('click', runCalculation);
+function setInputMode(mode) {
+  const isManual = mode !== 'voice';
+  if (modeManualBtn) {
+    modeManualBtn.classList.toggle('active', isManual);
+    modeManualBtn.setAttribute('aria-selected', String(isManual));
+  }
+  if (modeVoiceBtn) {
+    modeVoiceBtn.classList.toggle('active', !isManual);
+    modeVoiceBtn.setAttribute('aria-selected', String(!isManual));
+  }
+  if (manualCard) manualCard.classList.toggle('hidden', !isManual);
+  if (voiceCard) voiceCard.classList.toggle('hidden', isManual);
+  if (isManual && isListening && recognition) {
+    manualStop = true;
+    recognition.stop();
+  }
+}
+
+if (modeManualBtn) modeManualBtn.addEventListener('click', () => setInputMode('manual'));
+if (modeVoiceBtn) modeVoiceBtn.addEventListener('click', () => setInputMode('voice'));
+
+async function renderHistory() {
+  if (!historyListEl) return;
+  try {
+    const items = await loadHistory();
+    historyListEl.innerHTML = '';
+    if (!items.length) {
+      historyListEl.innerHTML = '<p class="history-empty">এখনো কোনো হিসাব সংরক্ষিত নেই।</p>';
+      return;
+    }
+    for (const item of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'history-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'history-meta';
+
+      const title = document.createElement('span');
+      title.className = 'history-title';
+      title.textContent = item.profile_name || 'হিসাব';
+
+      const time = document.createElement('span');
+      time.className = 'history-time';
+      const dateStr = new Date(item.timestamp).toLocaleString('bn-BD', {
+        hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short'
+      });
+      time.textContent = `${item.mode === 'voice' ? 'ভয়েস' : 'ম্যানুয়াল'} • ${dateStr}`;
+
+      meta.appendChild(title);
+      meta.appendChild(time);
+
+      const total = document.createElement('span');
+      total.className = 'history-total';
+      total.textContent = `${formatMoney(item.result?.total || 0, true)} ৳`;
+
+      btn.appendChild(meta);
+      btn.appendChild(total);
+
+      btn.addEventListener('click', () => {
+        if (item.profile_id && profiles.some(p => p.id === item.profile_id)) {
+          profileSelect.value = item.profile_id;
+          renderRulePreview();
+        }
+        manualValues = { ...(item.inputs || {}) };
+        const active = profiles.find(p => p.id === profileSelect.value) || profiles[0];
+        renderManualInputs(active);
+        if (item.voice_text && voiceInput) voiceInput.value = item.voice_text;
+        if (item.result) renderResult(item.result);
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      historyListEl.appendChild(btn);
+    }
+  } catch {
+    // ignore IndexedDB errors
+  }
+}
+
+async function persistHistory(mode, profile, inputs, result, voiceText = '') {
+  try {
+    await saveHistory({
+      timestamp: Date.now(),
+      mode,
+      profile_id: profile.id,
+      profile_name: profile.profile_name,
+      inputs: { ...inputs },
+      voice_text: voiceText,
+      result
+    });
+    await renderHistory();
+  } catch {
+    // ignore IndexedDB errors
+  }
+}
+
+if (manualCalcBtn) {
+  manualCalcBtn.addEventListener('click', async () => {
+    const profile = profiles.find(p => p.id === profileSelect.value) || profiles[0];
+    if (Object.keys(manualValues).length === 0) {
+      statusEl.textContent = 'অনুগ্রহ করে অন্তত একটি সংখ্যা লিখুন।';
+      return;
+    }
+    const parsed = { variables: { ...manualValues }, free_items: [], warnings: [] };
+    const result = calculateWithProfile(parsed, profile);
+    renderResult(result);
+    await persistHistory('manual', profile, manualValues, result);
+  });
+}
+
+if (manualClearBtn) {
+  manualClearBtn.addEventListener('click', () => {
+    manualValues = {};
+    const active = profiles.find(p => p.id === profileSelect.value) || profiles[0];
+    renderManualInputs(active);
+    resultSection.classList.add('hidden');
+    statusEl.textContent = '';
+  });
+}
+
+if (clearHistoryBtn) {
+  clearHistoryBtn.addEventListener('click', async () => {
+    await clearHistory();
+    await renderHistory();
+  });
+}
+
+calcBtn.addEventListener('click', async () => {
+  const text = voiceInput.value.trim();
+  const profile = profiles.find(p => p.id === profileSelect.value) || profiles[0];
+  if (!text) {
+    statusEl.textContent = 'অনুগ্রহ করে কিছু বলুন বা লিখুন।';
+    return;
+  }
+  const parsed = parseVoiceInput(text, profile.variables || []);
+  manualValues = { ...parsed.variables };
+  renderManualInputs(profile);
+  const result = calculateWithProfile(parsed, profile);
+  const warningText = parsed.warnings && parsed.warnings.length > 0 ? parsed.warnings[0].reason : '';
+  renderResult(result, warningText);
+  await persistHistory('voice', profile, manualValues, result, text);
+});
 clearBtn.addEventListener('click', () => {
   voiceInput.value = '';
   manualValues = {};
@@ -575,5 +725,5 @@ saveProfileBtn.addEventListener('click', () => {
 });
 
 renderProfileOptions(profiles[0].id);
-voiceInput.value = 'মূল্য পাঁচ লাখ, স্ট্যাম্প একশো';
-runCalculation();
+setInputMode('manual');
+renderHistory();

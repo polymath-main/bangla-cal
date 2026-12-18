@@ -9,13 +9,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=8" />
+  <link rel="stylesheet" href="./css/style.css?v=9" />
 </head>
 <body>
   <main class="app-shell">
     <header class="app-header">
       <h1>বাংলা দলিল ক্যালকুলেটর</h1>
     </header>
+
+    <nav class="app-nav" role="tablist" aria-label="প্রধান মেনু">
+      <button id="viewCalcBtn" class="nav-tab active" type="button" role="tab" aria-selected="true">ক্যালকুলেটর</button>
+      <button id="viewDashBtn" class="nav-tab" type="button" role="tab" aria-selected="false">ক্লায়েন্ট ড্যাশবোর্ড</button>
+    </nav>
+
+    <div id="calculatorView">
 
     <section class="card profile-card">
       <div class="profile-row">
@@ -123,7 +130,7 @@
       <div class="tag-client-box">
         <div class="label-row">
           <label for="calcTagClientSelect">ক্লায়েন্ট ট্যাগ ও খরচ যোগ করে সেভ করুন</label>
-          <span class="hint">তারিখভিত্তিক ড্যাশবোর্ডে যুক্ত হবে</span>
+          <span class="hint">র হিসাব ও খরচ সেভ হবে (ব্যাংক ফি ছাড়া)</span>
         </div>
         <div class="tag-client-grid">
           <select id="calcTagClientSelect" aria-label="ক্লায়েন্ট ট্যাগ করুন"></select>
@@ -134,10 +141,22 @@
       </div>
     </section>
 
+    <section id="historySection" class="card history-card" aria-label="পূর্ববর্তী হিসাবের ইতিহাস">
+      <div class="label-row">
+        <label>পূর্ববর্তী হিসাব (History)</label>
+        <button id="clearHistoryBtn" class="btn ghost btn-sm" type="button">ইতিহাস মুছুন</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <p class="history-empty">এখনো কোনো হিসাব সংরক্ষিত নেই।</p>
+      </div>
+    </section>
+    </div>
+
+    <div id="dashboardView" class="hidden">
     <section id="clientDashboard" class="card dashboard-card" aria-label="ক্লায়েন্ট ও তারিখভিত্তিক খরচের ড্যাশবোর্ড">
       <div class="label-row">
         <label>ক্লায়েন্ট ও তারিখভিত্তিক খরচের ড্যাশবোর্ড</label>
-        <span class="hint">প্রতিদিনের দলিল ও ম্যানুয়াল খরচ</span>
+        <span class="hint">শুধু র হিসাব ও খরচ (ব্যাংক ফি বাদে)</span>
       </div>
 
       <div class="dash-add-client">
@@ -156,10 +175,6 @@
         <div class="summary-chip">
           <span>দলিলের র হিসাব</span>
           <strong id="dashRawTotal">০.০০ ৳</strong>
-        </div>
-        <div class="summary-chip">
-          <span>ব্যাংক ফি</span>
-          <strong id="dashFeeTotal">০.০০ ৳</strong>
         </div>
         <div class="summary-chip">
           <span>দলিল খরচ</span>
@@ -194,18 +209,9 @@
         </div>
       </div>
     </section>
-
-    <section id="historySection" class="card history-card" aria-label="পূর্ববর্তী হিসাবের ইতিহাস">
-      <div class="label-row">
-        <label>পূর্ববর্তী হিসাব (History)</label>
-        <button id="clearHistoryBtn" class="btn ghost btn-sm" type="button">ইতিহাস মুছুন</button>
-      </div>
-      <div id="historyList" class="history-list">
-        <p class="history-empty">এখনো কোনো হিসাব সংরক্ষিত নেই।</p>
-      </div>
-    </section>
+    </div>
   </main>
 
-  <script type="module" src="./js/app.js?v=8"></script>
+  <script type="module" src="./js/app.js?v=9"></script>
 </body>
 </html>

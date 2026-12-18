@@ -50,9 +50,9 @@ export function computeDeedCalculation(deed) {
   const ttmResult = calculateTTM(deed.deedType, varsMap, deed.title || deed.deedType);
   const extraExpense = Number(deed.extraExpense || 0);
   const rawTotal = Number(ttmResult.total_base || 0);
-  const bankFeeTotal = Number(ttmResult.total_bank_fee || 0);
-  const statutoryTotal = Number(ttmResult.total || 0);
-  const grandTotal = statutoryTotal + extraExpense;
+  const bankFeeTotal = 0;
+  const statutoryTotal = rawTotal;
+  const grandTotal = rawTotal + extraExpense;
 
   return {
     calcId: generateId('calc'),
@@ -157,10 +157,8 @@ export async function getClientLedgerSummary(clientId) {
     (acc, { calculation }) => {
       acc.deedCount += 1;
       acc.rawTotal += Number(calculation.rawTotal || 0);
-      acc.bankFeeTotal += Number(calculation.bankFeeTotal || 0);
-      acc.statutoryTotal += Number(calculation.statutoryTotal || 0);
       acc.extraExpense += Number(calculation.extraExpense || 0);
-      acc.grandTotal += Number(calculation.grandTotal || 0);
+      acc.grandTotal += Number(calculation.rawTotal || 0) + Number(calculation.extraExpense || 0);
       return acc;
     },
     {

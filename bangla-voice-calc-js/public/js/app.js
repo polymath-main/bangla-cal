@@ -39,6 +39,10 @@ let lastResult = null;
 
 const profileSelect = document.getElementById('profileSelect');
 const activeRulePreview = document.getElementById('activeRulePreview');
+const viewCalcBtn = document.getElementById('viewCalcBtn');
+const viewDashBtn = document.getElementById('viewDashBtn');
+const calculatorView = document.getElementById('calculatorView');
+const dashboardView = document.getElementById('dashboardView');
 const modeManualBtn = document.getElementById('modeManualBtn');
 const modeVoiceBtn = document.getElementById('modeVoiceBtn');
 const manualCard = document.getElementById('manualCard');
@@ -172,18 +176,18 @@ function renderResult(result, warningText = '') {
     div.className = `breakdown-row ${row.sign === '-' ? 'sub' : 'add'}`;
     if (row.bank_fee && row.bank_fee > 0) {
       div.innerHTML = `
-        <span class="breakdown-label">${row.sign === '-' ? '−' : '+'} ${row.item}</span>
-        <span class="breakdown-values">
-          <span class="val-raw">মূল: ${formatMoney(row.base, true)} ৳</span>
-          <span class="val-fee">+ ফি: ${formatMoney(row.bank_fee, true)} ৳</span>
-          <strong class="val-total">ফি সহ: ${formatMoney(row.amount, true)} ৳</strong>
-        </span>`;
+        <div class="breakdown-label">${row.sign === '-' ? '−' : '+'} ${row.item}</div>
+        <div class="breakdown-grid">
+          <div class="bd-cell"><span>মূল</span><strong>${formatMoney(row.base, true)} ৳</strong></div>
+          <div class="bd-cell"><span>ব্যাংক ফি</span><strong>+${formatMoney(row.bank_fee, true)} ৳</strong></div>
+          <div class="bd-cell bd-total"><span>ফি সহ</span><strong>${formatMoney(row.amount, true)} ৳</strong></div>
+        </div>`;
     } else {
       div.innerHTML = `
-        <span class="breakdown-label">${row.sign === '-' ? '−' : '+'} ${row.item}</span>
-        <span class="breakdown-values">
-          <strong class="val-total">${formatMoney(row.amount, true)} ৳</strong>
-        </span>`;
+        <div class="breakdown-label">${row.sign === '-' ? '−' : '+'} ${row.item}</div>
+        <div class="breakdown-grid">
+          <div class="bd-cell bd-total"><span>মোট</span><strong>${formatMoney(row.amount, true)} ৳</strong></div>
+        </div>`;
     }
     breakdownList.appendChild(div);
   }
@@ -192,12 +196,12 @@ function renderResult(result, warningText = '') {
     const summaryRow = document.createElement('div');
     summaryRow.className = 'breakdown-row summary-row';
     summaryRow.innerHTML = `
-      <span class="breakdown-label">মোট (ফি ছাড়া → ফি সহ)</span>
-      <span class="breakdown-values">
-        <span class="val-raw">মূল: ${formatMoney(result.total_base, true)} ৳</span>
-        <span class="val-fee">+ ফি: ${formatMoney(result.total_bank_fee, true)} ৳</span>
-        <strong class="val-total">ফি সহ: ${formatMoney(result.total, true)} ৳</strong>
-      </span>`;
+      <div class="breakdown-label">সর্বমোট সারসংক্ষেপ</div>
+      <div class="breakdown-grid">
+        <div class="bd-cell"><span>র মোট</span><strong>${formatMoney(result.total_base, true)} ৳</strong></div>
+        <div class="bd-cell"><span>মোট ফি</span><strong>+${formatMoney(result.total_bank_fee, true)} ৳</strong></div>
+        <div class="bd-cell bd-total"><span>ফি সহ মোট</span><strong>${formatMoney(result.total, true)} ৳</strong></div>
+      </div>`;
     breakdownList.appendChild(summaryRow);
   }
 
@@ -779,7 +783,25 @@ saveProfileBtn.addEventListener('click', () => {
   if (voiceInput.value.trim()) runCalculation();
 });
 
+function setMainView(view) {
+  const isCalc = view !== 'dashboard';
+  if (viewCalcBtn) {
+    viewCalcBtn.classList.toggle('active', isCalc);
+    viewCalcBtn.setAttribute('aria-selected', String(isCalc));
+  }
+  if (viewDashBtn) {
+    viewDashBtn.classList.toggle('active', !isCalc);
+    viewDashBtn.setAttribute('aria-selected', String(!isCalc));
+  }
+  if (calculatorView) calculatorView.classList.toggle('hidden', !isCalc);
+  if (dashboardView) dashboardView.classList.toggle('hidden', isCalc);
+}
+
+if (viewCalcBtn) viewCalcBtn.addEventListener('click', () => setMainView('calculator'));
+if (viewDashBtn) viewDashBtn.addEventListener('click', () => setMainView('dashboard'));
+
 renderProfileOptions(profiles[0].id);
+setMainView('calculator');
 setInputMode('manual');
 renderHistory();
 

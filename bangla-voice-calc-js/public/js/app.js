@@ -6,6 +6,7 @@ import { formatMoney, formatMemoText } from './formatter.js';
 import { WhisperOfflineEngine } from './whisper-engine.js';
 import { saveHistory, loadHistory, clearHistory } from './db.js';
 import { downloadMemoImage, printMemoPdf } from './memo-export.js';
+import { initClientController } from './client-controller.js';
 
 const STORAGE_KEY = 'bangla_voice_calc_profiles_v2';
 const REMOVED_PROFILE_IDS = new Set(['saf_kabla_urban', 'free_mode']);
@@ -781,3 +782,12 @@ saveProfileBtn.addEventListener('click', () => {
 renderProfileOptions(profiles[0].id);
 setInputMode('manual');
 renderHistory();
+
+initClientController({
+  getActiveProfile: () => profiles.find(p => p.id === profileSelect.value) || profiles[0],
+  getCurrentManualValues: () => ({ ...manualValues }),
+  getCurrentRawTotal: () => lastResult?.total_base || 0,
+  setStatus: (msg) => {
+    if (statusEl) statusEl.textContent = msg;
+  }
+});

@@ -136,6 +136,8 @@ export function calculateTTM(deedType, varsMap, profileName) {
 
   const input = mapParsedToTTMInput(varsMap);
   const breakdown = [];
+  let grandBase = 0;
+  let grandBankFee = 0;
   let grandTotal = 0;
 
   for (const rule of rules) {
@@ -145,24 +147,25 @@ export function calculateTTM(deedType, varsMap, profileName) {
       : withBankFee(base);
 
     const label = TTM_DISPLAY_NAMES[rule.name] || rule.name;
-    const detail = result.bank_fee > 0
-      ? `${label} (মূল: ${formatMoney(result.base, true)} + ব্যাংক ফি: ${formatMoney(result.bank_fee, true)})`
-      : label;
 
     breakdown.push({
-      item: detail,
+      item: label,
       formula: rule.type,
       base: result.base,
       bank_fee: result.bank_fee,
       amount: result.total,
       sign: '+'
     });
+    grandBase += result.base;
+    grandBankFee += result.bank_fee;
     grandTotal += result.total;
   }
 
   return {
     profile_name: profileName || deedType,
     breakdown,
+    total_base: grandBase,
+    total_bank_fee: grandBankFee,
     total: grandTotal
   };
 }

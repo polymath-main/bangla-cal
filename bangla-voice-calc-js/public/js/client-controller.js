@@ -45,7 +45,6 @@ export function initClientController({
   const dashDeedList = document.getElementById('dashDeedList');
   const dashExpenseList = document.getElementById('dashExpenseList');
   const dashRawTotalEl = document.getElementById('dashRawTotal');
-  const dashFeeTotalEl = document.getElementById('dashFeeTotal');
   const dashKhorochTotalEl = document.getElementById('dashKhorochTotal');
   const dashManualExpTotalEl = document.getElementById('dashManualExpTotal');
   const dashGrandTotalEl = document.getElementById('dashGrandTotal');
@@ -106,7 +105,6 @@ export function initClientController({
       if (dashDeedList) dashDeedList.innerHTML = '<p class="history-empty">প্রথমে একজন ক্লায়েন্ট যোগ বা নির্বাচন করুন।</p>';
       if (dashExpenseList) dashExpenseList.innerHTML = '<p class="history-empty">কোনো খরচ নেই।</p>';
       if (dashRawTotalEl) dashRawTotalEl.textContent = '০.০০ ৳';
-      if (dashFeeTotalEl) dashFeeTotalEl.textContent = '০.০০ ৳';
       if (dashKhorochTotalEl) dashKhorochTotalEl.textContent = '০.০০ ৳';
       if (dashManualExpTotalEl) dashManualExpTotalEl.textContent = '০.০০ ৳';
       if (dashGrandTotalEl) dashGrandTotalEl.textContent = '০.০০ ৳';
@@ -117,7 +115,6 @@ export function initClientController({
     const expenses = await listExpensesByClient(clientId, selectedDate || null);
 
     let sumRaw = 0;
-    let sumFee = 0;
     let sumKhoroch = 0;
     let sumManual = 0;
 
@@ -127,9 +124,11 @@ export function initClientController({
         dashDeedList.innerHTML = '<p class="history-empty">এই তারিখে কোনো দলিল নেই।</p>';
       } else {
         for (const { deed, calculation } of deeds) {
-          sumRaw += Number(calculation.rawTotal || 0);
-          sumFee += Number(calculation.bankFeeTotal || 0);
-          sumKhoroch += Number(calculation.extraExpense || 0);
+          const deedRaw = Number(calculation.rawTotal || 0);
+          const deedKhoroch = Number(calculation.extraExpense || 0);
+          const deedTotal = deedRaw + deedKhoroch;
+          sumRaw += deedRaw;
+          sumKhoroch += deedKhoroch;
 
           const row = document.createElement('div');
           row.className = 'dash-item';
@@ -137,10 +136,10 @@ export function initClientController({
             <div class="dash-item-meta">
               <span class="dash-item-title">${deed.title || deed.deedType}</span>
               <span class="dash-item-sub">মূল্য: ${formatMoney(deed.deedValue, true)} ৳ • স্ট্যাম্প: ${formatMoney(deed.stampAttached, true)} ৳ • তারিখ: ${enToBnDigits(deed.date || '')}</span>
-              <span class="dash-item-sub">র হিসাব: ${formatMoney(calculation.rawTotal, true)} ৳ + ফি: ${formatMoney(calculation.bankFeeTotal, true)} ৳ + খরচ: ${formatMoney(calculation.extraExpense, true)} ৳</span>
+              <span class="dash-item-sub">র হিসাব: ${formatMoney(deedRaw, true)} ৳ + খরচ: ${formatMoney(deedKhoroch, true)} ৳</span>
             </div>
             <div class="dash-item-right">
-              <strong>${formatMoney(calculation.grandTotal, true)} ৳</strong>
+              <strong>${formatMoney(deedTotal, true)} ৳</strong>
               <button type="button" class="btn ghost btn-sm" data-del-deed="${deed.deedId}">মুছুন</button>
             </div>
           `;
@@ -181,9 +180,8 @@ export function initClientController({
       }
     }
 
-    const grandTotal = sumRaw + sumFee + sumKhoroch + sumManual;
+    const grandTotal = sumRaw + sumKhoroch + sumManual;
     if (dashRawTotalEl) dashRawTotalEl.textContent = `${formatMoney(sumRaw, true)} ৳`;
-    if (dashFeeTotalEl) dashFeeTotalEl.textContent = `${formatMoney(sumFee, true)} ৳`;
     if (dashKhorochTotalEl) dashKhorochTotalEl.textContent = `${formatMoney(sumKhoroch, true)} ৳`;
     if (dashManualExpTotalEl) dashManualExpTotalEl.textContent = `${formatMoney(sumManual, true)} ৳`;
     if (dashGrandTotalEl) dashGrandTotalEl.textContent = `${formatMoney(grandTotal, true)} ৳`;

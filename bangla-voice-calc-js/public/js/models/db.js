@@ -1,11 +1,12 @@
 const DB_NAME = 'BANGLA_CAL_DB';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 export const STORES = {
   HISTORY: 'history',
   CLIENTS: 'clients',
   DEEDS: 'deeds',
-  CALCULATIONS: 'calculations'
+  CALCULATIONS: 'calculations',
+  EXPENSES: 'expenses'
 };
 
 export function openAppDB() {
@@ -37,6 +38,13 @@ export function openAppDB() {
         calcStore.createIndex('deedId', 'deedId', { unique: false });
         calcStore.createIndex('clientId', 'clientId', { unique: false });
       }
+
+      if (!db.objectStoreNames.contains(STORES.EXPENSES)) {
+        const expStore = db.createObjectStore(STORES.EXPENSES, { keyPath: 'expenseId' });
+        expStore.createIndex('clientId', 'clientId', { unique: false });
+        expStore.createIndex('date', 'date', { unique: false });
+        expStore.createIndex('createdAt', 'createdAt', { unique: false });
+      }
     };
 
     request.onsuccess = () => resolve(request.result);
@@ -49,4 +57,12 @@ export function generateId(prefix = 'id') {
     return `${prefix}_${crypto.randomUUID()}`;
   }
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+}
+
+export function getLocalDateString(timestamp = Date.now()) {
+  const d = new Date(timestamp);
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
 }

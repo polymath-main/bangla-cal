@@ -507,7 +507,7 @@ textarea {
 .breakdown {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .breakdown-row {
@@ -516,12 +516,12 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
+  padding: 5px 8px;
+  border-radius: 8px;
   background: #141b24;
   border: 1px solid #222d3c;
-  font-size: 0.9rem;
-  line-height: 1.4;
+  font-size: 0.88rem;
+  line-height: 1.25;
 }
 
 .breakdown-row.sub .breakdown-label {
@@ -533,13 +533,14 @@ textarea {
   font-weight: 500;
   flex: 1 1 auto;
   min-width: 0;
+  line-height: 1.25;
 }
 
 .breakdown-grid {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 5px;
+  gap: 4px;
   flex: 0 0 auto;
   font-variant-numeric: tabular-nums;
 }
@@ -549,26 +550,29 @@ textarea {
   flex-direction: column;
   justify-content: center;
   gap: 0;
-  padding: 4px 8px;
-  border-radius: 6px;
+  padding: 2px 7px;
+  border-radius: 5px;
   background: #0f151d;
   border: 1px solid #202a38;
   text-align: right;
-  min-width: 72px;
+  min-width: 68px;
+  line-height: 1.15;
 }
 
 .bd-cell span {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   color: #7f8fa3;
-  line-height: 1.2;
+  line-height: 1.1;
+  margin: 0;
 }
 
 .bd-cell strong {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: #b8c5d4;
   font-weight: 600;
   white-space: nowrap;
-  line-height: 1.3;
+  line-height: 1.15;
+  margin: 0;
 }
 
 .bd-cell.bd-total {
@@ -770,8 +774,8 @@ textarea {
   .breakdown-row {
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
-    padding: 8px 10px;
+    gap: 4px;
+    padding: 5px 8px;
   }
   .breakdown-grid {
     width: 100%;
@@ -780,9 +784,9 @@ textarea {
   }
   .bd-cell {
     min-width: 0;
-    padding: 5px 6px;
+    padding: 2px 6px;
   }
   .bd-cell strong {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
 }

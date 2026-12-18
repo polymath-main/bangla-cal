@@ -479,7 +479,7 @@ textarea {
 .result-header h2 {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--text-strong);
+  color: #d7e2ec;
   line-height: 1.4;
 }
 
@@ -487,8 +487,8 @@ textarea {
   text-align: right;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  border: 1px solid rgba(90, 178, 232, 0.28);
+  background: rgba(90, 178, 232, 0.08);
+  border: 1px solid rgba(90, 178, 232, 0.22);
 }
 
 .total-label {
@@ -500,7 +500,7 @@ textarea {
 .total-value {
   font-size: 1.28rem;
   font-weight: 700;
-  color: var(--text-strong);
+  color: #7cc4ef;
   font-variant-numeric: tabular-nums;
 }
 
@@ -519,8 +519,8 @@ textarea {
   gap: 10px;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background: var(--surface-elevated);
-  border: 1px solid var(--border);
+  background: #141b24;
+  border: 1px solid #222d3c;
   font-size: 0.92rem;
   line-height: 1.45;
 }
@@ -530,8 +530,8 @@ textarea {
 }
 
 .breakdown-label {
-  color: var(--text-strong);
-  font-weight: 600;
+  color: #c8d3de;
+  font-weight: 500;
   flex: 1 1 170px;
 }
 
@@ -551,30 +551,31 @@ textarea {
   min-width: 84px;
   padding: 5px 9px;
   border-radius: 7px;
-  background: var(--surface-input);
-  border: 1px solid var(--border);
+  background: #0f151d;
+  border: 1px solid #202a38;
   text-align: right;
 }
 
 .bd-cell span {
   font-size: 0.7rem;
-  color: var(--muted);
+  color: #7f8fa3;
   line-height: 1.25;
 }
 
 .bd-cell strong {
   font-size: 0.86rem;
-  color: var(--text);
+  color: #b8c5d4;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .bd-cell.bd-total {
-  border-color: rgba(90, 178, 232, 0.35);
-  background: var(--accent-soft);
+  border-color: rgba(90, 178, 232, 0.25);
+  background: rgba(90, 178, 232, 0.08);
 }
 
 .bd-cell.bd-total strong {
-  color: var(--accent);
+  color: #7cc4ef;
 }
 
 .inline-khoroch-edit {

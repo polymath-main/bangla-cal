@@ -10,6 +10,10 @@ export const DEED_STATUS = {
 
 export function createDeedEntity(data = {}) {
   const now = Date.now();
+  const dateStr = data.date || (() => {
+    const d = new Date(now);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })();
   return {
     deedId: data.deedId || generateId('deed'),
     clientId: data.clientId,
@@ -27,6 +31,7 @@ export function createDeedEntity(data = {}) {
     extraExpense: Number(data.extraExpense || 0),
     squareFeet: Number(data.squareFeet || 0),
     perDsmPrice: Number(data.perDsmPrice || 0),
+    date: dateStr,
     status: data.status || DEED_STATUS.DRAFT,
     createdAt: data.createdAt || now,
     updatedAt: now
@@ -90,7 +95,7 @@ export async function createDeedWithCalculation(data) {
   });
 }
 
-export async function listDeedsByClient(clientId) {
+export async function listDeedsByClient(clientId, date = null) {
   const db = await openAppDB();
   return new Promise((resolve, reject) => {
     const tx = db.transaction([STORES.DEEDS, STORES.CALCULATIONS], 'readonly');
@@ -106,7 +111,17 @@ export async function listDeedsByClient(clientId) {
         }
       }
 
-      const items = (deedReq.result || [])
+      let deeds = deedReq.result || [];
+      if (date) {
+        deeds = deeds.filter((d) => {
+          if (d.date) return d.date === date;
+          const dt = new Date(d.createdAt);
+          const fallback = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+          return fallback === date;
+        });
+      }
+
+      const items = deeds
         .sort((a, b) => b.createdAt - a.createdAt)
         .map((deed) => ({
           deed,

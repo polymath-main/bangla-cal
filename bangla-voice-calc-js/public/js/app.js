@@ -5,6 +5,7 @@ import { calculateWithProfile } from './engine.js';
 import { formatMoney, formatMemoText } from './formatter.js';
 import { WhisperOfflineEngine } from './whisper-engine.js';
 import { saveHistory, loadHistory, clearHistory } from './db.js';
+import { downloadMemoImage, printMemoPdf } from './memo-export.js';
 
 const STORAGE_KEY = 'bangla_voice_calc_profiles_v2';
 const REMOVED_PROFILE_IDS = new Set(['saf_kabla_urban', 'free_mode']);
@@ -64,6 +65,8 @@ const resultProfileName = document.getElementById('resultProfileName');
 const totalAmount = document.getElementById('totalAmount');
 const breakdownList = document.getElementById('breakdownList');
 const copyBtn = document.getElementById('copyBtn');
+const memoImgBtn = document.getElementById('memoImgBtn');
+const memoPdfBtn = document.getElementById('memoPdfBtn');
 const whatsappBtn = document.getElementById('whatsappBtn');
 
 const toggleProfileBtn = document.getElementById('toggleProfileBtn');
@@ -713,6 +716,30 @@ copyBtn.addEventListener('click', async () => {
   await navigator.clipboard.writeText(formatMemoText(lastResult, true));
   statusEl.textContent = 'মেমো ক্লিপবোর্ডে কপি হয়েছে!';
 });
+
+if (memoImgBtn) {
+  memoImgBtn.addEventListener('click', async () => {
+    if (!lastResult) return;
+    try {
+      await downloadMemoImage(lastResult);
+      statusEl.textContent = 'মেমো ইমেজ (PNG) ডাউনলোড হয়েছে!';
+    } catch (err) {
+      statusEl.textContent = `ইমেজ ত্রুটি: ${err.message}`;
+    }
+  });
+}
+
+if (memoPdfBtn) {
+  memoPdfBtn.addEventListener('click', () => {
+    if (!lastResult) return;
+    try {
+      printMemoPdf(lastResult);
+      statusEl.textContent = 'PDF সেভ/প্রিন্ট উইন্ডো খোলা হয়েছে।';
+    } catch (err) {
+      statusEl.textContent = `PDF ত্রুটি: ${err.message}`;
+    }
+  });
+}
 
 whatsappBtn.addEventListener('click', () => {
   if (!lastResult) return;

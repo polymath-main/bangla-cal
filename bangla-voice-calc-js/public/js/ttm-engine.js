@@ -44,7 +44,7 @@ export function multiply(a, b) {
 export const TTM_DISPLAY_NAMES = {
   STAMP: 'স্ট্যাম্প (১.৫% − স্ট্যাম্প)',
   REG_FEE: 'রেজিস্ট্রি ফি (১% + ৩৮৮)',
-  TOWN_TAX: 'পৌর/টাউন ট্যাক্স',
+  TOWN_TAX: 'পৌর/টাউন ট্যাক্স (৩%)',
   LOCAL_TAX: 'স্থানীয় কর (Local Tax)',
   LOCAL_TAX_1: 'স্থানীয় কর ১ (DSM)',
   INCOME_TAX_2: 'উৎস কর ২ (DSM)',

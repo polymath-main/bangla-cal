@@ -65,6 +65,19 @@ export async function listExpensesByClient(clientId, date = null) {
   });
 }
 
+export async function listAllExpenses() {
+  const db = await openAppDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORES.EXPENSES, 'readonly');
+    const req = tx.objectStore(STORES.EXPENSES).getAll();
+    req.onsuccess = () => {
+      const items = (req.result || []).sort((a, b) => b.createdAt - a.createdAt);
+      resolve(items);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
 export async function deleteExpense(expenseId) {
   const db = await openAppDB();
   return new Promise((resolve, reject) => {

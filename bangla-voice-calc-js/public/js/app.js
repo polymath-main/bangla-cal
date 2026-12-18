@@ -1,15 +1,26 @@
 import { DEFAULT_PROFILES } from './data.js';
+import { bnToEnDigits, enToBnDigits } from './normalizer.js';
 import { parseVoiceInput } from './parser.js';
 import { calculateWithProfile } from './engine.js';
 import { formatMoney, formatMemoText } from './formatter.js';
 import { WhisperOfflineEngine } from './whisper-engine.js';
 
 const STORAGE_KEY = 'bangla_voice_calc_profiles_v1';
+const REMOVED_PROFILE_IDS = new Set(['saf_kabla_urban', 'free_mode']);
 
 function loadProfiles() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        const filtered = parsed.filter(p => !REMOVED_PROFILE_IDS.has(p.id));
+        if (filtered.length > 0) {
+          if (filtered.length !== parsed.length) saveProfiles(filtered);
+          return filtered;
+        }
+      }
+    }
   } catch {
     // ignore storage errors
   }
@@ -25,6 +36,7 @@ let lastResult = null;
 
 const profileSelect = document.getElementById('profileSelect');
 const activeRulePreview = document.getElementById('activeRulePreview');
+const manualInputsEl = document.getElementById('manualInputs');
 const voiceInput = document.getElementById('voiceInput');
 const voiceEngine = document.getElementById('voiceEngine');
 const voiceLang = document.getElementById('voiceLang');
@@ -65,29 +77,78 @@ function renderRulePreview() {
   }
 }
 
-function renderProfileOptions(selectedId) {
-  profileSelect.innerHTML = '';
-  for (const p of profiles) {
-    const opt = document.createElement('option');
-    opt.value = p.id;
-    opt.textContent = p.profile_name;
-    if (p.id === selectedId) opt.selected = true;
-    profileSelect.appendChild(opt);
+const VARIABLE_LABELS = {
+  'মূল্য': 'দলিল মূল্য (৳)',
+  'স্ট্যাম্প': 'স্ট্যাম্প (৳)',
+  'রেজিফিস': 'রেজিফিস (৳)',
+  'উৎসকর': 'উৎসকর (৳)',
+  'জমির_পরিমাণ': 'জমির পরিমাণ (শতাংশ)',
+  'স্কয়ার_ফিট': 'আয়তন (স্কয়ার ফিট)',
+  'শতাংশ_দাম': 'প্রতি শতাংশের দাম (৳)',
+  'খরচ': 'খরচ (৳)'
+};
+
+let manualValues = {};
+
+function renderManualInputs(profile) {
+  if (!manualInputsEl || !profile) return;
+  manualInputsEl.innerHTML = '';
+  const vars = profile.variables || [];
+
+  for (const varName of vars) {
+    const item = document.createElement('div');
+    item.className = 'manual-item';
+
+    const head = document.createElement('div');
+    head.className = 'manual-item-head';
+
+    const label = document.createElement('span');
+    label.className = 'manual-item-label';
+    label.textContent = VARIABLE_LABELS[varName] || varName;
+
+    const bnPreview = document.createElement('span');
+    bnPreview.className = 'manual-item-bn';
+    const currentVal = manualValues[varName];
+    bnPreview.textContent = currentVal !== undefined && currentVal !== ''
+      ? enToBnDigits(String(currentVal))
+      : '০';
+
+    head.appendChild(label);
+    head.appendChild(bnPreview);
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.className = 'manual-input';
+    input.placeholder = '0';
+    input.dataset.varName = varName;
+    input.value = currentVal !== undefined && currentVal !== '' ? String(currentVal) : '';
+
+    input.addEventListener('input', () => {
+      // Accept English digits (and convert Bangla if pasted), keep only numbers and one decimal point
+      const raw = bnToEnDigits(input.value).replace(/[^0-9.]/g, '');
+      const parts = raw.split('.');
+      const cleaned = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : raw;
+      if (input.value !== cleaned) input.value = cleaned;
+
+      if (cleaned === '') {
+        delete manualValues[varName];
+        bnPreview.textContent = '০';
+      } else {
+        manualValues[varName] = Number(cleaned);
+        bnPreview.textContent = enToBnDigits(cleaned);
+      }
+      runCalculationFromManual();
+    });
+
+    item.appendChild(head);
+    item.appendChild(input);
+    manualInputsEl.appendChild(item);
   }
-  renderRulePreview();
 }
 
-function runCalculation() {
-  const text = voiceInput.value.trim();
-  if (!text) {
-    statusEl.textContent = 'অনুগ্রহ করে কিছু বলুন বা লিখুন।';
-    return;
-  }
-  const profile = profiles.find(p => p.id === profileSelect.value) || profiles[0];
-  const parsed = parseVoiceInput(text, profile.variables || []);
-  const result = calculateWithProfile(parsed, profile);
+function renderResult(result, warningText = '') {
   lastResult = result;
-
   resultProfileName.textContent = result.profile_name;
   totalAmount.textContent = formatMoney(result.total, true);
   breakdownList.innerHTML = '';
@@ -100,20 +161,68 @@ function runCalculation() {
   }
 
   resultSection.classList.remove('hidden');
-  if (parsed.warnings && parsed.warnings.length > 0) {
-    statusEl.textContent = `সতর্কতা: ${parsed.warnings[0].reason}`;
-  } else {
-    statusEl.textContent = 'হিসাব সম্পন্ন হয়েছে।';
+  statusEl.textContent = warningText ? `সতর্কতা: ${warningText}` : 'হিসাব সম্পন্ন হয়েছে।';
+}
+
+function runCalculationFromManual() {
+  const profile = profiles.find(p => p.id === profileSelect.value) || profiles[0];
+  const parsed = { variables: { ...manualValues }, free_items: [], warnings: [] };
+  const result = calculateWithProfile(parsed, profile);
+  renderResult(result);
+}
+
+function renderProfileOptions(selectedId) {
+  profileSelect.innerHTML = '';
+  for (const p of profiles) {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = p.profile_name;
+    if (p.id === selectedId) opt.selected = true;
+    profileSelect.appendChild(opt);
   }
+  const active = profiles.find(p => p.id === profileSelect.value) || profiles[0];
+  renderRulePreview();
+  renderManualInputs(active);
+}
+
+function runCalculation() {
+  const text = voiceInput.value.trim();
+  const profile = profiles.find(p => p.id === profileSelect.value) || profiles[0];
+  if (!text) {
+    if (Object.keys(manualValues).length > 0) {
+      runCalculationFromManual();
+      return;
+    }
+    statusEl.textContent = 'অনুগ্রহ করে কিছু বলুন বা লিখুন।';
+    return;
+  }
+  const parsed = parseVoiceInput(text, profile.variables || []);
+  manualValues = { ...parsed.variables };
+  renderManualInputs(profile);
+
+  const result = calculateWithProfile(parsed, profile);
+  const warningText = parsed.warnings && parsed.warnings.length > 0 ? parsed.warnings[0].reason : '';
+  renderResult(result, warningText);
 }
 
 profileSelect.addEventListener('change', () => {
+  const active = profiles.find(p => p.id === profileSelect.value) || profiles[0];
   renderRulePreview();
-  if (voiceInput.value.trim()) runCalculation();
+  renderManualInputs(active);
+  if (voiceInput.value.trim()) {
+    runCalculation();
+  } else if (Object.keys(manualValues).length > 0) {
+    runCalculationFromManual();
+  }
 });
 
 document.querySelectorAll('.chip[data-sample]').forEach(chip => {
   chip.addEventListener('click', () => {
+    const targetProfile = chip.getAttribute('data-profile');
+    if (targetProfile && profiles.some(p => p.id === targetProfile)) {
+      profileSelect.value = targetProfile;
+      renderRulePreview();
+    }
     voiceInput.value = chip.getAttribute('data-sample') || '';
     runCalculation();
   });
@@ -140,11 +249,11 @@ const whisperEngine = new WhisperOfflineEngine({
       const pct = Math.min(100, Math.round(p.progress));
       whisperProgressWrap.classList.remove('hidden');
       whisperProgressBar.style.width = `${pct}%`;
-      whisperProgressPct.textContent = `${pct}%`;
+      whisperProgressPct.textContent = `${enToBnDigits(pct)}%`;
       whisperProgressLabel.textContent = p.file ? `ডাউনলোড: ${p.file}` : 'মডেল ডাউনলোড হচ্ছে...';
     } else if (p.status === 'done') {
       whisperProgressBar.style.width = '100%';
-      whisperProgressPct.textContent = '100%';
+      whisperProgressPct.textContent = '১০০%';
     }
   },
   onReady: (device) => {
@@ -202,7 +311,7 @@ async function startWhisperRecording() {
             ? `${voiceInput.value.trim()}, ${text}`
             : text;
           runCalculation();
-          statusEl.textContent = `সম্পন্ন (${device.toUpperCase()}, ${(elapsedMs / 1000).toFixed(1)}s)।`;
+          statusEl.textContent = `সম্পন্ন (${device.toUpperCase()}, ${enToBnDigits((elapsedMs / 1000).toFixed(1))} সে.)।`;
         } else {
           statusEl.textContent = 'কোনো স্পষ্ট কথা শনাক্ত হয়নি।';
         }
@@ -414,6 +523,9 @@ updateEngineUI();
 calcBtn.addEventListener('click', runCalculation);
 clearBtn.addEventListener('click', () => {
   voiceInput.value = '';
+  manualValues = {};
+  const active = profiles.find(p => p.id === profileSelect.value) || profiles[0];
+  renderManualInputs(active);
   resultSection.classList.add('hidden');
   statusEl.textContent = '';
 });
@@ -462,5 +574,5 @@ saveProfileBtn.addEventListener('click', () => {
 });
 
 renderProfileOptions(profiles[0].id);
-voiceInput.value = 'মূল্য পাঁচ লাখ, স্ট্যাম্প একশো, রেজিফিস তিনশ আটাশি, উৎসকর পঞ্চাশ হাজার টাকা, খরচ ছয়শ টাকা';
+voiceInput.value = 'মূল্য পাঁচ লাখ, স্ট্যাম্প একশো';
 runCalculation();

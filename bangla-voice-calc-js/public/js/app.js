@@ -84,7 +84,7 @@ function runCalculation() {
     return;
   }
   const profile = profiles.find(p => p.id === profileSelect.value) || profiles[0];
-  const parsed = parseVoiceInput(text);
+  const parsed = parseVoiceInput(text, profile.variables || []);
   const result = calculateWithProfile(parsed, profile);
   lastResult = result;
 
@@ -100,7 +100,11 @@ function runCalculation() {
   }
 
   resultSection.classList.remove('hidden');
-  statusEl.textContent = 'হিসাব সম্পন্ন হয়েছে।';
+  if (parsed.warnings && parsed.warnings.length > 0) {
+    statusEl.textContent = `সতর্কতা: ${parsed.warnings[0].reason}`;
+  } else {
+    statusEl.textContent = 'হিসাব সম্পন্ন হয়েছে।';
+  }
 }
 
 profileSelect.addEventListener('change', () => {

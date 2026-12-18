@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=9" />
+  <link rel="stylesheet" href="./css/style.css?v=10" />
 </head>
 <body>
   <main class="app-shell">
@@ -162,12 +162,15 @@
       <div class="dash-add-client">
         <input id="newClientName" type="text" placeholder="নতুন ক্লায়েন্টের নাম (যেমন: শুভ)" />
         <input id="newClientPhone" type="text" inputmode="tel" placeholder="মোবাইল (ঐচ্ছিক)" />
+        <input id="newClientKhoroch" type="text" inputmode="decimal" placeholder="ডিফল্ট খরচ (0-9)" />
         <button id="addClientBtn" class="btn secondary" type="button">+ ক্লায়েন্ট যোগ</button>
       </div>
 
       <div class="dash-controls">
         <select id="dashClientSelect" aria-label="ক্লায়েন্ট নির্বাচন"></select>
         <input id="dashDateInput" type="date" aria-label="হিসাবের তারিখ" />
+        <input id="editClientDefaultKhoroch" type="text" inputmode="decimal" placeholder="ডিফল্ট খরচ (0-9)" aria-label="ডিফল্ট খরচ" />
+        <button id="saveClientKhorochBtn" class="btn secondary btn-sm" type="button">খরচ সেভ</button>
         <button id="deleteClientBtn" class="btn ghost btn-sm" type="button">ক্লায়েন্ট মুছুন</button>
       </div>
 
@@ -212,6 +215,6 @@
     </div>
   </main>
 
-  <script type="module" src="./js/app.js?v=9"></script>
+  <script type="module" src="./js/app.js?v=10"></script>
 </body>
 </html>

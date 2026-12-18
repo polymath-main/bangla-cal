@@ -1,0 +1,31 @@
+{
+  "name": "বাংলা দলিল ক্যালকুলেটর",
+  "short_name": "বাংলা ক্যালক",
+  "description": "বাংলায় দলিল রেজিস্ট্রি খরচ, স্ট্যাম্প, ব্যাংক ফি ও ক্লায়েন্টভিত্তিক তারিখ অনুযায়ী হিসাবের অফলাইন ক্যালকুলেটর।",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f141c",
+  "theme_color": "#0f141c",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -79,7 +79,7 @@ export async function updateClient(clientId, patch = {}) {
 export async function deleteClient(clientId) {
   const db = await openAppDB();
   return new Promise((resolve, reject) => {
-    const tx = db.transaction([STORES.CLIENTS, STORES.DEEDS, STORES.CALCULATIONS], 'readwrite');
+    const tx = db.transaction([STORES.CLIENTS, STORES.DEEDS, STORES.CALCULATIONS, STORES.EXPENSES], 'readwrite');
     tx.objectStore(STORES.CLIENTS).delete(clientId);
 
     const deedIdx = tx.objectStore(STORES.DEEDS).index('clientId');
@@ -94,6 +94,13 @@ export async function deleteClient(clientId) {
     calcReq.onsuccess = () => {
       const store = tx.objectStore(STORES.CALCULATIONS);
       for (const key of calcReq.result || []) store.delete(key);
+    };
+
+    const expIdx = tx.objectStore(STORES.EXPENSES).index('clientId');
+    const expReq = expIdx.getAllKeys(clientId);
+    expReq.onsuccess = () => {
+      const store = tx.objectStore(STORES.EXPENSES);
+      for (const key of expReq.result || []) store.delete(key);
     };
 
     tx.oncomplete = () => resolve(true);

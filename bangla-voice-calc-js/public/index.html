@@ -53,8 +53,8 @@
       <textarea id="voiceInput" rows="3" placeholder="যেমন: মূল্য পাঁচ লাখ, স্ট্যাম্প একশো, রেজিফিস তিনশ আটাশি, উৎসকর পঞ্চাশ হাজার টাকা, খরচ ছয়শ টাকা"></textarea>
 
       <div class="sample-chips">
-        <button class="chip" type="button" data-sample="মূল্য পাঁচ লাখ, স্ট্যাম্প একশো, রেজিফিস তিনশ আটাশি, উৎসকর পঞ্চাশ হাজার টাকা, খরচ ছয়শ টাকা">সাফ কবলা (৫ লাখ)</button>
-        <button class="chip" type="button" data-sample="দুই লাখ বিশ হাজার মূল্য, সাড়ে সাত পার্সেন্ট, দুইশ টাকা স্ট্যাম্প বাদ, তিনশ আটাশি টাকা রেজিস্ট্রি ফিস, খরচ ছয়শ টাকা">ফ্রি মোড (২.২০ লাখ, ৭.৫%)</button>
+        <button class="chip" type="button" data-profile="ttm_sale_town" data-sample="মূল্য পাঁচ লাখ, স্ট্যাম্প একশো">সাফ কবলা শহর (৫ লাখ)</button>
+        <button class="chip" type="button" data-profile="ttm_sale_village" data-sample="মূল্য দশ লাখ, স্ট্যাম্প দুইশো">সাফ কবলা গ্রাম (১০ লাখ)</button>
       </div>
 
       <div class="actions">
@@ -76,7 +76,7 @@
       <div id="whisperProgressWrap" class="progress-wrap hidden" aria-live="polite">
         <div class="progress-meta">
           <span id="whisperProgressLabel">মডেল ডাউনলোড হচ্ছে...</span>
-          <span id="whisperProgressPct">0%</span>
+          <span id="whisperProgressPct">০%</span>
         </div>
         <div class="progress-track">
           <div id="whisperProgressBar" class="progress-bar"></div>
@@ -84,6 +84,14 @@
       </div>
       <div id="interimPreview" class="interim hidden" aria-live="polite"></div>
       <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card manual-card" aria-label="ম্যানুয়াল ইনপুট">
+      <div class="label-row">
+        <label>ম্যানুয়াল সংখ্যা ইনপুট (ইনলাইন ভিউ)</label>
+        <span class="hint">ইংরেজি অঙ্কে লিখুন (0-9) → বাংলায় দেখুন</span>
+      </div>
+      <div id="manualInputs" class="manual-grid"></div>
     </section>
 
     <section id="resultSection" class="card result-card hidden">

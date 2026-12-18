@@ -176,6 +176,35 @@ export async function deleteDeed(deedId) {
   });
 }
 
+export async function listAllDeedsWithCalculations() {
+  const db = await openAppDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([STORES.DEEDS, STORES.CALCULATIONS], 'readonly');
+    const deedReq = tx.objectStore(STORES.DEEDS).getAll();
+    const calcReq = tx.objectStore(STORES.CALCULATIONS).getAll();
+
+    tx.oncomplete = () => {
+      const calcsByDeed = new Map();
+      for (const c of calcReq.result || []) {
+        const prev = calcsByDeed.get(c.deedId);
+        if (!prev || c.calculatedAt >= prev.calculatedAt) {
+          calcsByDeed.set(c.deedId, c);
+        }
+      }
+
+      const items = (deedReq.result || [])
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map((deed) => ({
+          deed,
+          calculation: calcsByDeed.get(deed.deedId) || computeDeedCalculation(deed)
+        }));
+
+      resolve(items);
+    };
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
 export async function getClientLedgerSummary(clientId) {
   const items = await listDeedsByClient(clientId);
   return items.reduce(

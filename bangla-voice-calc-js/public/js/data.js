@@ -38,8 +38,91 @@ export const MULTIPLIERS = {
 
 export const DEFAULT_PROFILES = [
   {
+    id: "ttm_sale_village",
+    profile_name: "সাফ কবলা — গ্রাম (TTM)",
+    engine: "ttm",
+    ttm_deed_type: "SALE_VILLAGE",
+    variables: ["মূল্য", "স্ট্যাম্প"],
+    rules: [
+      { item: "স্ট্যাম্প ডিউটি (১.৫% − স্ট্যাম্প + ব্যাংক ফি)", formula: "STAMP", operation: "ADD" },
+      { item: "রেজিস্ট্রি ফি (১% + ৩৮৮ + ব্যাংক ফি)", formula: "REG_FEE", operation: "ADD" },
+      { item: "টাউন ট্যাক্স (৩% + ব্যাংক ফি)", formula: "TOWN_TAX", operation: "ADD" },
+      { item: "স্থানীয় কর (২%)", formula: "LOCAL_TAX", operation: "ADD" }
+    ]
+  },
+  {
+    id: "ttm_sale_town",
+    profile_name: "সাফ কবলা — শহর (TTM)",
+    engine: "ttm",
+    ttm_deed_type: "SALE_TOWN",
+    variables: ["মূল্য", "স্ট্যাম্প"],
+    rules: [
+      { item: "স্ট্যাম্প ডিউটি (১.৫% − স্ট্যাম্প + ব্যাংক ফি)", formula: "STAMP", operation: "ADD" },
+      { item: "রেজিস্ট্রি ফি (১% + ৩৮৮ + ব্যাংক ফি)", formula: "REG_FEE", operation: "ADD" },
+      { item: "টাউন ট্যাক্স (৩% + ব্যাংক ফি)", formula: "TOWN_TAX", operation: "ADD" },
+      { item: "স্থানীয় কর (৩%)", formula: "LOCAL_TAX", operation: "ADD" }
+    ]
+  },
+  {
+    id: "ttm_sale_town_land",
+    profile_name: "সাফ কবলা — শহর জমি (TTM)",
+    engine: "ttm",
+    ttm_deed_type: "SALE_TOWN_LAND",
+    variables: ["মূল্য", "স্ট্যাম্প", "জমির_পরিমাণ"],
+    rules: [
+      { item: "স্ট্যাম্প ডিউটি", formula: "STAMP", operation: "ADD" },
+      { item: "রেজিস্ট্রি ফি", formula: "REG_FEE", operation: "ADD" },
+      { item: "টাউন ট্যাক্স (৩%)", formula: "TOWN_TAX", operation: "ADD" },
+      { item: "স্থানীয় কর (শতাংশ × ২৫,০০০)", formula: "LAND_FIXED", operation: "ADD" }
+    ]
+  },
+  {
+    id: "ttm_sale_town_flat",
+    profile_name: "সাফ কবলা — শহর ফ্ল্যাট (TTM)",
+    engine: "ttm",
+    ttm_deed_type: "SALE_TOWN_FLAT",
+    variables: ["মূল্য", "স্ট্যাম্প", "স্কয়ার_ফিট", "শতাংশ_দাম"],
+    rules: [
+      { item: "স্ট্যাম্প ডিউটি", formula: "STAMP", operation: "ADD" },
+      { item: "রেজিস্ট্রি ফি", formula: "REG_FEE", operation: "ADD" },
+      { item: "টাউন ট্যাক্স (৩%)", formula: "TOWN_TAX", operation: "ADD" },
+      { item: "স্থানীয় কর ১ (DSM ৩%)", formula: "LOCAL_TAX_1", operation: "ADD" },
+      { item: "উৎস কর ২ (DSM ৩%)", formula: "INCOME_TAX_2", operation: "ADD" },
+      { item: "আয়কর (বর্গফুট ÷ ১০.৭৬ × ৩০০)", formula: "INCOME_TAX", operation: "ADD" },
+      { item: "ভ্যাট (২%)", formula: "VAT", operation: "ADD" }
+    ]
+  },
+  {
+    id: "ttm_sale_town_shop",
+    profile_name: "সাফ কবলা — শহর দোকান (TTM)",
+    engine: "ttm",
+    ttm_deed_type: "SALE_TOWN_SHOP",
+    variables: ["মূল্য", "স্ট্যাম্প", "স্কয়ার_ফিট", "শতাংশ_দাম"],
+    rules: [
+      { item: "স্ট্যাম্প ডিউটি", formula: "STAMP", operation: "ADD" },
+      { item: "রেজিস্ট্রি ফি", formula: "REG_FEE", operation: "ADD" },
+      { item: "টাউন ট্যাক্স (৩%)", formula: "TOWN_TAX", operation: "ADD" },
+      { item: "স্থানীয় কর ১ (DSM ৩%)", formula: "LOCAL_TAX_1", operation: "ADD" },
+      { item: "উৎস কর ২ (DSM ৩%)", formula: "INCOME_TAX_2", operation: "ADD" },
+      { item: "আয়কর (বর্গফুট ÷ ১০.৭৬ × ১০০০)", formula: "INCOME_TAX", operation: "ADD" },
+      { item: "ভ্যাট (২%)", formula: "VAT", operation: "ADD" }
+    ]
+  },
+  {
+    id: "ttm_deed_gift",
+    profile_name: "দানপত্র / হেবা (TTM)",
+    engine: "ttm",
+    ttm_deed_type: "DEED_GIFT",
+    variables: ["মূল্য", "স্ট্যাম্প"],
+    rules: [
+      { item: "স্ট্যাম্প ডিউটি", formula: "STAMP", operation: "ADD" },
+      { item: "রেজিস্ট্রি ফি", formula: "REG_FEE", operation: "ADD" },
+      { item: "টাউন ট্যাক্স (৩%)", formula: "TOWN_TAX", operation: "ADD" }
+    ]
+  },
+  {
     id: "saf_kabla_urban",
-    profile_name: "সাফ কবলা শহর ভূমি",
+    profile_name: "সাফ কবলা শহর ভূমি (কাস্টম ৫.৫%)",
     variables: ["মূল্য", "স্ট্যাম্প", "রেজিফিস", "উৎসকর", "খরচ"],
     rules: [
       { item: "মূল্য এর ৫.৫%", formula: "মূল্য * 0.055", operation: "ADD" },

@@ -596,6 +596,114 @@ textarea {
   background: rgba(56, 189, 248, 0.08);
 }
 
+/* Client Tagging & Date-Based Expense Dashboard */
+.tag-client-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
+.tag-client-grid,
+.dash-add-client,
+.dash-controls,
+.dash-add-expense {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dash-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.summary-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-chip span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.summary-chip strong {
+  font-size: 0.96rem;
+  color: #f1f5f9;
+}
+
+.summary-chip.summary-grand {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.summary-chip.summary-grand strong {
+  color: var(--accent);
+}
+
+.dash-section {
+  margin-top: 16px;
+}
+
+.dash-section h3 {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  margin: 0 0 8px;
+}
+
+.dash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dash-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--border);
+}
+
+.dash-item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dash-item-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.dash-item-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.dash-item-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 520px) {
   body { padding: 18px 12px 36px; }
   .card { padding: 16px; }

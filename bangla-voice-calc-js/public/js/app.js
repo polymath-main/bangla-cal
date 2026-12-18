@@ -7,6 +7,7 @@ import { WhisperOfflineEngine } from './whisper-engine.js';
 import { saveHistory, loadHistory, clearHistory } from './db.js';
 import { downloadMemoImage, printMemoPdf } from './memo-export.js';
 import { initClientController } from './client-controller.js';
+import { initAnalysisController } from './analysis-controller.js';
 
 const STORAGE_KEY = 'bangla_voice_calc_profiles_v2';
 const REMOVED_PROFILE_IDS = new Set(['saf_kabla_urban', 'free_mode']);
@@ -41,8 +42,10 @@ const profileSelect = document.getElementById('profileSelect');
 const activeRulePreview = document.getElementById('activeRulePreview');
 const viewCalcBtn = document.getElementById('viewCalcBtn');
 const viewDashBtn = document.getElementById('viewDashBtn');
+const viewAnalysisBtn = document.getElementById('viewAnalysisBtn');
 const calculatorView = document.getElementById('calculatorView');
 const dashboardView = document.getElementById('dashboardView');
+const analysisView = document.getElementById('analysisView');
 const modeManualBtn = document.getElementById('modeManualBtn');
 const modeVoiceBtn = document.getElementById('modeVoiceBtn');
 const manualCard = document.getElementById('manualCard');
@@ -783,22 +786,33 @@ saveProfileBtn.addEventListener('click', () => {
   if (voiceInput.value.trim()) runCalculation();
 });
 
+const analysisController = initAnalysisController();
+
 function setMainView(view) {
-  const isCalc = view !== 'dashboard';
+  const isCalc = view === 'calculator';
+  const isDash = view === 'dashboard';
+  const isAna = view === 'analysis';
   if (viewCalcBtn) {
     viewCalcBtn.classList.toggle('active', isCalc);
     viewCalcBtn.setAttribute('aria-selected', String(isCalc));
   }
   if (viewDashBtn) {
-    viewDashBtn.classList.toggle('active', !isCalc);
-    viewDashBtn.setAttribute('aria-selected', String(!isCalc));
+    viewDashBtn.classList.toggle('active', isDash);
+    viewDashBtn.setAttribute('aria-selected', String(isDash));
+  }
+  if (viewAnalysisBtn) {
+    viewAnalysisBtn.classList.toggle('active', isAna);
+    viewAnalysisBtn.setAttribute('aria-selected', String(isAna));
   }
   if (calculatorView) calculatorView.classList.toggle('hidden', !isCalc);
-  if (dashboardView) dashboardView.classList.toggle('hidden', isCalc);
+  if (dashboardView) dashboardView.classList.toggle('hidden', !isDash);
+  if (analysisView) analysisView.classList.toggle('hidden', !isAna);
+  if (isAna) analysisController.refreshAnalysis();
 }
 
 if (viewCalcBtn) viewCalcBtn.addEventListener('click', () => setMainView('calculator'));
 if (viewDashBtn) viewDashBtn.addEventListener('click', () => setMainView('dashboard'));
+if (viewAnalysisBtn) viewAnalysisBtn.addEventListener('click', () => setMainView('analysis'));
 
 renderProfileOptions(profiles[0].id);
 setMainView('calculator');

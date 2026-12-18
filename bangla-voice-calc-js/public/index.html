@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=6" />
+  <link rel="stylesheet" href="./css/style.css?v=7" />
 </head>
 <body>
   <div class="bg-glow" aria-hidden="true"></div>
@@ -123,6 +123,80 @@
         <button id="memoPdfBtn" class="btn secondary" type="button">📄 মেমো PDF</button>
         <button id="whatsappBtn" class="btn whatsapp" type="button">WhatsApp-এ শেয়ার</button>
       </div>
+
+      <div class="tag-client-box">
+        <div class="label-row">
+          <label for="calcTagClientSelect">ক্লায়েন্ট ট্যাগ ও খরচ যোগ করে সেভ করুন</label>
+          <span class="hint">তারিখভিত্তিক ড্যাশবোর্ডে যুক্ত হবে</span>
+        </div>
+        <div class="tag-client-grid">
+          <select id="calcTagClientSelect" aria-label="ক্লায়েন্ট ট্যাগ করুন"></select>
+          <input id="tagDeedDate" type="date" aria-label="তারিখ" />
+          <input id="tagDeedKhoroch" type="text" inputmode="decimal" placeholder="অতিরিক্ত খরচ (0-9)" aria-label="অতিরিক্ত খরচ" />
+          <button id="tagSaveDeedBtn" class="btn primary" type="button">ড্যাশবোর্ডে সেভ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="clientDashboard" class="card dashboard-card" aria-label="ক্লায়েন্ট ও তারিখভিত্তিক খরচের ড্যাশবোর্ড">
+      <div class="label-row">
+        <label>ক্লায়েন্ট ও তারিখভিত্তিক খরচের ড্যাশবোর্ড</label>
+        <span class="hint">প্রতিদিনের দলিল ও ম্যানুয়াল খরচ</span>
+      </div>
+
+      <div class="dash-add-client">
+        <input id="newClientName" type="text" placeholder="নতুন ক্লায়েন্টের নাম (যেমন: শুভ)" />
+        <input id="newClientPhone" type="text" inputmode="tel" placeholder="মোবাইল (ঐচ্ছিক)" />
+        <button id="addClientBtn" class="btn secondary" type="button">+ ক্লায়েন্ট যোগ</button>
+      </div>
+
+      <div class="dash-controls">
+        <select id="dashClientSelect" aria-label="ক্লায়েন্ট নির্বাচন"></select>
+        <input id="dashDateInput" type="date" aria-label="হিসাবের তারিখ" />
+        <button id="deleteClientBtn" class="btn ghost btn-sm" type="button">ক্লায়েন্ট মুছুন</button>
+      </div>
+
+      <div class="dash-summary-grid">
+        <div class="summary-chip">
+          <span>দলিলের র হিসাব</span>
+          <strong id="dashRawTotal">০.০০ ৳</strong>
+        </div>
+        <div class="summary-chip">
+          <span>ব্যাংক ফি</span>
+          <strong id="dashFeeTotal">০.০০ ৳</strong>
+        </div>
+        <div class="summary-chip">
+          <span>দলিল খরচ</span>
+          <strong id="dashKhorochTotal">০.০০ ৳</strong>
+        </div>
+        <div class="summary-chip">
+          <span>ম্যানুয়াল খরচ</span>
+          <strong id="dashManualExpTotal">০.০০ ৳</strong>
+        </div>
+        <div class="summary-chip summary-grand">
+          <span>দিনের সর্বমোট</span>
+          <strong id="dashGrandTotal">০.০০ ৳</strong>
+        </div>
+      </div>
+
+      <div class="dash-section">
+        <h3>ট্যাগ করা দলিলসমূহ</h3>
+        <div id="dashDeedList" class="dash-list">
+          <p class="history-empty">প্রথমে একজন ক্লায়েন্ট যোগ বা নির্বাচন করুন।</p>
+        </div>
+      </div>
+
+      <div class="dash-section">
+        <h3>ম্যানুয়াল খরচ যোগ করুন</h3>
+        <div class="dash-add-expense">
+          <input id="manualExpTitle" type="text" placeholder="খরচের বিবরণ (যেমন: যাতায়াত / ফটোকপি)" />
+          <input id="manualExpAmount" type="text" inputmode="decimal" placeholder="টাকা (0-9)" />
+          <button id="addManualExpBtn" class="btn primary" type="button">+ খরচ যোগ</button>
+        </div>
+        <div id="dashExpenseList" class="dash-list">
+          <p class="history-empty">কোনো খরচ নেই।</p>
+        </div>
+      </div>
     </section>
 
     <section id="historySection" class="card history-card" aria-label="পূর্ববর্তী হিসাবের ইতিহাস">
@@ -140,6 +214,6 @@
     </footer>
   </main>
 
-  <script type="module" src="./js/app.js?v=6"></script>
+  <script type="module" src="./js/app.js?v=7"></script>
 </body>
 </html>

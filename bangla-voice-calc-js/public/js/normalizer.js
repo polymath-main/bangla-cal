@@ -8,8 +8,33 @@ export function enToBnDigits(str) {
   return String(str).replace(/[0-9]/g, ch => EN_TO_BN_DIGITS[ch] ?? ch);
 }
 
+const STT_CORRECTIONS = [
+  [/সাড়ে|সারে|সারি|শারে/g, 'সাড়ে'],
+  [/আড়াই|আরাই/g, 'আড়াই'],
+  [/দেড়|দের/g, 'দেড়'],
+  [/লাক|লাক্ষ|লখ/g, 'লাখ'],
+  [/হাজর|হজার/g, 'হাজার'],
+  [/কুটি|কোটিই/g, 'কোটি'],
+  [/স্টাম|স্টেম্প|ইস্টাম্প|ইস্টাম/g, 'স্ট্যাম্প'],
+  [/রেজি\s*ফিস|রেজিস্ট্রি\s*ফিস|রেজিস্ট্রি\s*ফি|রেজি\s*ফি|রেজিফী/g, 'রেজিফিস'],
+  [/উৎস\s*কর|উৎসকোর|উটসকর|উটস\s*কর/g, 'উৎসকর'],
+  [/পার্সেন্টেজ|পার্সেন|পারসেন্ট|শতাংশ/g, 'পার্সেন্ট'],
+  [/মূল্যে|মুল্য|মুল্যে/g, 'মূল্য'],
+  [/খরজ|খরচটা/g, 'খরচ']
+];
+
+export function normalizeBanglaSTT(text) {
+  let out = bnToEnDigits(text).replace(/[।]/g, ',').trim();
+  // Separate joined digits and multiplier words (e.g., "5লাখ" -> "5 লাখ")
+  out = out.replace(/(\d+(?:\.\d+)?)\s*(লাখ|লক্ষ|হাজার|কোটি|শো|শ)/g, '$1 $2');
+  for (const [pattern, replacement] of STT_CORRECTIONS) {
+    out = out.replace(pattern, replacement);
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
 export function bnTextToNumber(text) {
-  const cleaned = bnToEnDigits(text).trim();
+  const cleaned = normalizeBanglaSTT(text);
 
   const directMatch = cleaned.match(/\d+(\.\d+)?/);
   const hasMultiplier = Object.keys(MULTIPLIERS).some(k => cleaned.includes(k));

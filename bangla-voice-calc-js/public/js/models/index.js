@@ -13,6 +13,7 @@ export {
   computeDeedCalculation,
   createDeedWithCalculation,
   listDeedsByClient,
+  updateDeedKhoroch,
   deleteDeed,
   getClientLedgerSummary
 } from './deed-model.js';
